@@ -504,7 +504,6 @@ function gameView(id){
     <div>
       <div class="pz-h"><span>MOVES</span><span>GAME · ${esc(g.id)}</span></div>
       <div class="pz-mv" id="moves"></div>
-      ${demo?'':`<a class="pz-a" href="https://lichess.org/${esc(g.id)}" target="_blank" rel="noopener">Open on Lichess ↗</a>`}
       ${USER?`<div class="panel">
         <h2>Note · only you</h2>
         ${NOTES.__err?`<p class="locked-note">Notes table is not set up yet (${esc(NOTES.__err)}). Run <b>supabase.sql</b> from the repo once in the Supabase SQL editor.</p>`
