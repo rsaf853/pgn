@@ -1383,5 +1383,7 @@ paintGame=function(){base.apply(this,arguments);const el=document.getElementById
   if(!el.dataset.draw){el.dataset.draw=1;bind(el)}paint()};
 if(CUR&&document.getElementById('gboard'))paintGame();
 })();</script>
+<style>/* 배너 페이지에서만 라이트/다크 토글 숨김 */
+main:has(.blay) #themeBtn,main:has(.blay) #themeSlot{display:none!important}</style>
 </body>
 </html>
