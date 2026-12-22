@@ -409,13 +409,13 @@ function listView(){
   rescueTheme();
   CUR=null;
   if(LOADERR==='noacct'){
-    app.innerHTML=`<h1 class="title">Queen’s <em>Gambit</em> Declined</h1>
+    app.innerHTML=`<h1 class="title">Queen’s Gambit Declined</h1>
     <div class="empty"><b>No Lichess accounts linked yet.</b><br>
     I could not read the two accounts from e4e5.uk. Log in (the small square at the bottom), switch to edit mode, and enter the two Lichess usernames in Settings once.</div>`;
     return;
   }
   if(LOADERR==='notfound'){
-    app.innerHTML=`<h1 class="title">Queen’s <em>Gambit</em> Declined</h1>
+    app.innerHTML=`<h1 class="title">Queen’s Gambit Declined</h1>
     <div class="empty"><b>Lichess does not know one of those usernames.</b><br>Check them in Settings (log in, edit mode, bottom of the page).</div>`;
     return;
   }
@@ -426,7 +426,7 @@ function listView(){
   const speeds=[...new Set(GAMES.map(g=>g.speed).filter(Boolean))];
   const list=filtered();
   app.innerHTML=`
-  <div class="titlerow"><h1 class="title">Queen’s <em>Gambit</em> Declined</h1>
+  <div class="titlerow"><h1 class="title">Queen’s Gambit Declined</h1>
   <div class="titletools"><span id="themeSlot"></span>
   <input type="search" id="q" placeholder="Opening, ECO…" value="${esc(FILTER.q)}"></div></div>
   <div class="stats">
