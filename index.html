@@ -252,6 +252,9 @@ main h1.title{font-size:clamp(34px,6vw,45px)}
 #intro-next.on i{animation:drop .45s cubic-bezier(.3,1.6,.5,1) calc(var(--i)*45ms) forwards}
 #intro-next.on:hover,#intro-next.on:focus-visible{background-size:100% 100%;color:#fff}
 @keyframes drop{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
+/* 다크 모드: 랜딩 색 반전 */
+:root[data-theme="dark"] #intro{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #intro{filter:invert(1)}}
 #intro.go{pointer-events:none}
 #intro.go .col{transform:translateY(101%)}
 #intro.go>:not(.col){opacity:0;transition:opacity .2s}
