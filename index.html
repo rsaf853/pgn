@@ -206,6 +206,111 @@ footer .sp{flex:1}
 </style>
 </head>
 <body>
+<style>
+#intro{position:fixed;inset:0;z-index:9999;color:#000;touch-action:none;cursor:grab;font-family:'Pretendard Variable',Pretendard,sans-serif;letter-spacing:-.06em}
+#intro .col{position:absolute;top:0;bottom:0;width:12.6%;background:#fff;transition:transform .6s cubic-bezier(.76,0,.24,1) calc(var(--i)*60ms)}
+#intro canvas{position:relative;width:100%;height:100%;display:block}
+#intro b{position:absolute;left:24px;top:14px;font-size:44px;font-weight:900;letter-spacing:-.07em;pointer-events:none}
+#intro span{position:absolute;right:24px;bottom:28px;font-size:28px;font-weight:800;pointer-events:none;transition:opacity .2s}
+#intro-next{position:absolute;right:18px;bottom:28px;font:800 28px/1.1 'Pretendard Variable',Pretendard,sans-serif;letter-spacing:-.06em;white-space:nowrap;color:#000;background:linear-gradient(#000,#000) no-repeat;background-size:0 100%;border:0;padding:0 6px;cursor:pointer;visibility:hidden;transition:background-size .35s,color .35s}
+#intro-next i{display:inline-block;font-style:normal;opacity:0}
+#intro-next i.sp{width:.3em}
+#intro-next.on{visibility:visible}
+#intro-next.on i{animation:drop .45s cubic-bezier(.3,1.6,.5,1) calc(var(--i)*45ms) forwards}
+#intro-next.on:hover,#intro-next.on:focus-visible{background-size:100% 100%;color:#fff}
+@keyframes drop{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
+#intro.go{pointer-events:none}
+#intro.go .col{transform:translateY(101%)}
+#intro.go>:not(.col){opacity:0;transition:opacity .2s}
+@media (prefers-reduced-motion:reduce){#intro *{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+<div id="intro"><div class="col" style="left:0.0%;--i:0"></div><div class="col" style="left:12.5%;--i:1"></div><div class="col" style="left:25.0%;--i:2"></div><div class="col" style="left:37.5%;--i:3"></div><div class="col" style="left:50.0%;--i:4"></div><div class="col" style="left:62.5%;--i:5"></div><div class="col" style="left:75.0%;--i:6"></div><div class="col" style="left:87.5%;--i:7"></div><canvas></canvas><b>1. d4 d5</b><span></span><button id="intro-next" aria-label="next move"><i style="--i:0">n</i><i style="--i:1">e</i><i style="--i:2">x</i><i style="--i:3">t</i><i class="sp" style="--i:4"></i><i style="--i:5">m</i><i style="--i:6">o</i><i style="--i:7">v</i><i style="--i:8">e</i><i class="sp" style="--i:9"></i><i style="--i:10">→</i></button></div>
+<script>(()=>{
+
+// 말 디자인: 스톤턴
+const TAU=Math.PI*2,SEG=20;
+// 회전체: [높이,반지름] 옆선
+const lat=(p,x=0,z=0)=>{const R=([h,r],i)=>[x+r*Math.cos(i*TAU/SEG),h,z+r*Math.sin(i*TAU/SEG)],F=[];for(let j=1;j<p.length;j++)for(let i=0;i<SEG;i++)F.push([R(p[j-1],i),R(p[j-1],i+1),R(p[j],i+1),R(p[j],i)]);
+ F.push([...Array(SEG)].map((_,i)=>R(p[p.length-1],i)));F.line=c=>[...p.map(([h,r])=>[x+r*c[0],h,z+r*c[1]]),...[...p].reverse().map(([h,r])=>[x-r*c[0],h,z-r*c[1]])];return F};
+const ball=(h,r,x,z)=>lat([...Array(9)].map((_,i)=>{const a=(i/8-.5)*Math.PI;return[h+r*Math.sin(a),r*Math.cos(a)]}),x,z);
+const slab=(pts,t)=>{const A=pts.map(([x,y])=>[x,y,-t]),B=pts.map(([x,y])=>[x,y,t]),F=[A,B,...pts.map((_,i)=>{const j=(i+1)%pts.length;return[A[i],A[j],B[j],B[i]]})];F.line=()=>pts.map(([x,y])=>[x,y,0]);F.t=t;return F};
+// 룩 성벽: 아래까지 한 덩어리로 이어지고 윗선만 오르내림
+const wall={crown:true};
+const around=(n,r,f)=>[...Array(n)].map((_,i)=>f(r*Math.cos(i*TAU/n),r*Math.sin(i*TAU/n)));
+// 나이트: 아래 목은 둥근 단면, 위로 갈수록 얇아지는 머리
+const head=slab([[-10,52],[24,52],[24,68],[20,84],[13,96],[6,102],[5,115],[-3,103],[-10,98],[-21,88],[-31,75],[-34,66],[-28,61],[-20,66],[-10,70],[-6,65]],10);
+const neck=[[13,-20,20,20],[28,-22,22,20],[36,-21,24,18],[44,-18,25.5,15.5],[52,-14,26,13],[60,-10,25,10]].map(([y,a,b,t])=>[...Array(SEG)].map((_,i)=>[(a+b)/2+(b-a)/2*Math.cos(i*TAU/SEG),y,t*Math.sin(i*TAU/SEG)]));
+const horse=[...head,neck[0],neck[neck.length-1]];neck.slice(1).forEach((R,j)=>R.forEach((_,i)=>{const n=(i+1)%SEG;horse.push([neck[j][i],neck[j][n],R[n],R[i]])}));
+horse.k=horse.eye=true;const KN=[[horse]];
+const cross=y=>slab([[-4,y],[4,y],[4,y+8],[11,y+8],[11,y+16],[4,y+16],[4,y+24],[-4,y+24],[-4,y+16],[-11,y+16],[-11,y+8],[-4,y+8]],4);
+const merl=(r,h)=>around(4,r,(x,z)=>lat([[h,6],[h+10,6]],x,z));
+// 각 말: 아래→위 묶음 [폰,룩,나이트,비숍,퀸,킹]
+const B=lat([[0,29],[13,29],[15,28],[16,21]]);
+const staunton=[[[B],[lat([[14,19],[29,13.5],[44,10.5],[50,10.5]])],[lat([[50,7],[52,16],[56,16],[58,8]])],[ball(70,14)]],
+ [[B],[lat([[14,22],[31,18],[62,16],[68,22]])],[lat([[68,23],[80,23]])],[wall]],
+ [[B],...KN],
+ [[B],[lat([[14,20],[33,13.5],[58,10.5]])],[lat([[58,7],[60,18],[64,18],[66,9]])],[lat([[66,9],[75,16],[86,15],[97,8],[104,2]])],[ball(108,5)]],
+ [[B],[lat([[14,22],[36,15],[64,11.5],[76,11.5]])],[lat([[76,8],[79,19],[83,19],[85,10]])],[lat([[85,10],[97,13],[108,21]])],[...around(8,18,(x,z)=>ball(111,4,x,z)),lat([[106,13],[114,8],[118,2]])],[ball(122,5)]],
+ [[B],[lat([[14,23],[38,16],[68,12.5],[82,12.5]])],[lat([[82,9],[85,20],[89,20],[91,11]])],[lat([[91,11],[111,20],[115,18],[119,7]])],[cross(118)]]];
+// 시안 C: 룩·비숍·퀸
+const disc=(y,r,d=4)=>lat([[y,r],[y+d,r]]);
+// 룩 성벽: 덩어리 4개, 각각 외곽선 + 윗면 선만
+const block=k=>{const P=(r,y,i)=>{const a=(k+i*.5)*TAU/4;return[r*Math.cos(a),y,r*Math.sin(a)]},F=[];
+ const q=(r,y,r2,y2)=>F.push([P(r,y,0),P(r,y,1),P(r2,y2,1),P(r2,y2,0)]);q(23,83,23,97);q(16,83,16,97);q(16,97,23,97);q(16,83,23,83);
+ [0,1].forEach(i=>F.push([P(16,83,i),P(23,83,i),P(23,97,i),P(16,97,i)]));F.top=[];return F};
+const slit=F=>(F.slit=true,F),stem=(r,n,t)=>lat([[14,r],[36,r*.68],[t-12,n],[t,n]]);
+const oct=y=>[0,1,2,3,4,5,6,7].map(i=>[23*Math.cos(i*TAU/8),y,23*Math.sin(i*TAU/8)]);
+const crown=[oct(68),oct(84),...oct(68).map((v,i)=>[v,oct(68)[(i+1)%8],oct(84)[(i+1)%8],oct(84)[i]]),...[0,1,2,3].flatMap(block)];crown.rim=true;
+staunton[1]=[[B],[lat([[14,21],[68,16]])],[disc(64,22)],[crown]];
+staunton[3]=[[B],[stem(21,10.5,58)],[disc(58,18,6)],[slit(lat([[64,9],[70,14],[78,16],[87,13.5],[96,8],[103,3]]))],[ball(108,5)]];
+staunton[4]=[[B],[stem(22,11,72)],[disc(72,20)],[disc(78,15)],[lat([[82,10],[96,13],[106,19]])],around(12,18,(x,z)=>ball(109,3.3,x,z)),[lat([[106,14],[115,9],[120,3]])],[disc(120,6,3)],[ball(127,4.5)]];
+const trace=(p,close=true)=>{p.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));if(close)g.closePath()};
+const el=document.getElementById('intro'),c=el.querySelector('canvas'),g=c.getContext('2d'),out=el.querySelector('span'),btn=document.getElementById('intro-next');
+let yaw=.1,pitch=.45,drag=null,S,cx,cy,men,n=0;
+const CAM=14; // 카메라 거리 (작을수록 원근이 강해짐)
+const pr=(x,z,y=0)=>{const a=x*Math.cos(yaw)-z*Math.sin(yaw),d=x*Math.sin(yaw)+z*Math.cos(yaw),
+ f=CAM/(CAM-d*Math.cos(pitch)-y*Math.sin(pitch));
+ return[cx+a*S*f,cy+(d*Math.sin(pitch)-y*Math.cos(pitch))*S*f,d,f]};
+function poly(p,f){g.beginPath();p.forEach(v=>g.lineTo(v[0],v[1]));g.closePath();g.fillStyle=f;g.fill();g.strokeStyle='#000';g.lineWidth=2.6;g.stroke()}
+function setup(){men=[];n=0;[[0,1,'rnbqkbnr'],[1,1,'pppppppp'],[6,0,'pppppppp'],[7,0,'rnbqkbnr']].forEach(([r,w,row])=>[...row].forEach((t,f)=>men.push({t,w,f,r,x:f,z:r})))}
+const M='d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 h7h6'.split(' '),N='d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 h6'.split(' ');
+function step(){if(n==M.length)return setup();const f=M[n].charCodeAt(0)-97,r=M[n][1]-1,m=men.find(p=>p.f==f&&p.r==r);m.f=M[n].charCodeAt(2)-97;m.r=M[n][3]-1;out.textContent=(n%2?'':n/2+1+'. ')+N[n];n++}
+function draw(){
+ if(!el.isConnected)return;
+ const d=devicePixelRatio,W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);g.lineJoin='round';
+ S=Math.min(W/13,H/11.5);cx=W/2;cy=H/2+S*.4;if(!drag)yaw+=.0025;
+ const E=4.25,q=[[-E,-E],[E,-E],[E,E],[-E,E]];
+ q.forEach((a,i)=>{const b=q[(i+1)%4];if(pr((a[0]+b[0])/2,(a[1]+b[1])/2)[2]>E*E/(CAM*Math.cos(pitch)))poly([pr(...a),pr(...b),pr(...b,-.45),pr(...a,-.45)],'#000')});
+ poly(q.map(a=>pr(...a)),'#fff');
+ for(let f=0;f<8;f++)for(let r=0;r<8;r++){const x=f-4,z=3-r;poly([[x,z],[x+1,z],[x+1,z+1],[x,z+1]].map(a=>pr(...a)),(f+r)%2?'#fff':'#000')}
+ men.forEach(m=>{m.x+=(m.f-m.x)*.12;m.z+=(m.r-m.z)*.12;m.p=pr(m.x-3.5,3.5-m.z)});
+ g.lineCap='round';
+ [...men].sort((a,b)=>a.p[2]-b.p[2]).forEach(m=>{
+  const X=m.x-3.5,Z=3.5-m.z,u=.0095,k=S*m.p[3]*u,turn=m.w?.55:-.55;
+  const at=(v,a)=>{const C=Math.cos(a),s=Math.sin(a);return pr(X+(v[0]*C-v[2]*s)*u,Z+(v[0]*s+v[2]*C)*u,v[1]*u)};
+  const fill=m.w?'#fff':'#000',ink=m.w?'#000':'#fff',lw=Math.max(2.6,4.1*k),view=[Math.cos(-yaw),Math.sin(-yaw)];
+  const depth=F=>F.crown?0:F.reduce((t,f)=>t+at(f[0],F.k?turn:0)[2],0)/F.length;
+  staunton['prnbqk'.indexOf(m.t)].forEach(group=>[...group].sort((a,b)=>depth(a)-depth(b)).forEach(F=>{const a=F.k?turn:0;
+   g.beginPath();F.forEach(face=>{const q=face.map(v=>at(v,a));let A=0;q.forEach((v,i)=>{const w=q[(i+1)%q.length];A+=v[0]*w[1]-w[0]*v[1]});if(A<0)q.reverse();trace(q)});
+   g.strokeStyle=ink;g.lineWidth=lw;g.stroke();g.fillStyle=fill;g.fill();
+   if(F.rim){const P=(r,y,t)=>[r*Math.cos(t*TAU/4),y,r*Math.sin(t*TAU/4)],L=[];
+    for(let k=0;k<4;k++){L.push([k,97],[k+.5,97],[k+.5,84],[k+1,84])}
+    g.strokeStyle=ink;g.lineWidth=lw*.7;g.beginPath();
+    L.forEach(([t,y],i)=>{const [u,w]=L[(i+1)%L.length];if(at(P(1,0,(t+u)/2),0)[2]>at([0,0,0],0)[2])trace([at(P(23,y,t),0),at(P(23,w,u),0)],false)});g.stroke();
+    for(let k=0;k<4;k++){g.beginPath();trace([P(23,97,k),P(23,97,k+.5),P(16,97,k+.5),P(16,97,k)].map(v=>at(v,0)));g.stroke()}}
+   if(F.slit){const d=Math.cos(yaw)>0?1:-1;g.beginPath();trace([[-9,74,12],[-5,79,14.8],[-1,83,15],[3,88,13],[7,92,9]].map(([x,y,z])=>at([x,y,z*d],0)),false);g.strokeStyle=ink;g.lineWidth=lw*.55;g.stroke()}
+   if(F.eye){const z=at([0,70,10],a)[2]>at([0,70,-10],a)[2]?10.4:-10.4,e=at([-10,85,z],a);g.fillStyle=g.strokeStyle=ink;g.beginPath();g.arc(e[0],e[1],Math.max(1.2,2.6*k),0,TAU);g.fill();
+    g.beginPath();trace([[5,95],[13,83],[15,68],[12,54]].map(([x,y])=>at([x,y,z],a)),false);g.lineWidth=lw*.6;g.stroke()}
+}))});
+ requestAnimationFrame(draw)}
+c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.008;pitch=Math.min(1.57,Math.max(.04,pitch+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY]};
+c.onpointerup=c.onpointercancel=()=>drag=null;
+// 게임 목록이 뜨면 호출됨
+window.introDone=()=>{btn.classList.add('on');out.style.opacity=0};
+btn.onclick=()=>{el.classList.add('go');clearInterval(timer);setTimeout(()=>el.remove(),1200)};
+setup();const timer=setInterval(step,900);draw();
+})();</script>
 <main>
 <button id="themeBtn" type="button" aria-label="Toggle theme"><span class="tsw"><i></i></span></button>
 <div id="app"><div class="landing"><h1 class="title">Queen’s Gambit Declined</h1><div class="loadboard"><i class="" style="animation-delay:0.00s"></i><i class="d" style="animation-delay:0.03s"></i><i class="" style="animation-delay:0.06s"></i><i class="d" style="animation-delay:0.09s"></i><i class="" style="animation-delay:0.12s"></i><i class="d" style="animation-delay:0.15s"></i><i class="" style="animation-delay:0.18s"></i><i class="d" style="animation-delay:0.21s"></i><i class="d" style="animation-delay:0.24s"></i><i class="" style="animation-delay:0.27s"></i><i class="d" style="animation-delay:0.30s"></i><i class="" style="animation-delay:0.33s"></i><i class="d" style="animation-delay:0.36s"></i><i class="" style="animation-delay:0.39s"></i><i class="d" style="animation-delay:0.42s"></i><i class="" style="animation-delay:0.45s"></i><i class="" style="animation-delay:0.48s"></i><i class="d" style="animation-delay:0.51s"></i><i class="" style="animation-delay:0.54s"></i><i class="d" style="animation-delay:0.57s"></i><i class="" style="animation-delay:0.60s"></i><i class="d" style="animation-delay:0.63s"></i><i class="" style="animation-delay:0.66s"></i><i class="d" style="animation-delay:0.69s"></i><i class="d" style="animation-delay:0.72s"></i><i class="" style="animation-delay:0.75s"></i><i class="d" style="animation-delay:0.78s"></i><i class="" style="animation-delay:0.81s"></i><i class="d" style="animation-delay:0.84s"></i><i class="" style="animation-delay:0.87s"></i><i class="d" style="animation-delay:0.90s"></i><i class="" style="animation-delay:0.93s"></i><i class="" style="animation-delay:0.96s"></i><i class="d" style="animation-delay:0.99s"></i><i class="" style="animation-delay:1.02s"></i><i class="d" style="animation-delay:1.05s"></i><i class="" style="animation-delay:1.08s"></i><i class="d" style="animation-delay:1.11s"></i><i class="" style="animation-delay:1.14s"></i><i class="d" style="animation-delay:1.17s"></i><i class="d" style="animation-delay:1.20s"></i><i class="" style="animation-delay:1.23s"></i><i class="d" style="animation-delay:1.26s"></i><i class="" style="animation-delay:1.29s"></i><i class="d" style="animation-delay:1.32s"></i><i class="" style="animation-delay:1.35s"></i><i class="d" style="animation-delay:1.38s"></i><i class="" style="animation-delay:1.41s"></i><i class="" style="animation-delay:1.44s"></i><i class="d" style="animation-delay:1.47s"></i><i class="" style="animation-delay:1.50s"></i><i class="d" style="animation-delay:1.53s"></i><i class="" style="animation-delay:1.56s"></i><i class="d" style="animation-delay:1.59s"></i><i class="" style="animation-delay:1.62s"></i><i class="d" style="animation-delay:1.65s"></i><i class="d" style="animation-delay:1.68s"></i><i class="" style="animation-delay:1.71s"></i><i class="d" style="animation-delay:1.74s"></i><i class="" style="animation-delay:1.77s"></i><i class="d" style="animation-delay:1.80s"></i><i class="" style="animation-delay:1.83s"></i><i class="d" style="animation-delay:1.86s"></i><i class="" style="animation-delay:1.89s"></i></div></div></div>
@@ -752,11 +857,12 @@ addEventListener('hashchange',route);
         if(!USER)EM=false;sync();
         await loadNotes();route();});}
     sync();
-    if(cachedGames()){await loadHidden();route()}
+    if(cachedGames()){await loadHidden();route();window.introDone?.()}
     await loadGames();
     await loadHidden();
     await loadNotes();
     route();
+    window.introDone?.();
     /* new games appear on their own: re-check Lichess every minute
        while the list is open, re-render only if something changed */
     if(!demo)setInterval(async()=>{
@@ -767,6 +873,7 @@ addEventListener('hashchange',route);
       if(after!==before){await loadNotes();listView()}
     },60000);
   }catch(err){
+    window.introDone?.();
     app.innerHTML=`<div class="empty" style="margin-top:34px"><b>Could not load the games.</b><br>${esc(err.message||err)}<br><br><button class="btn" onclick="location.reload()">Try again</button></div>`;
   }
 })();
