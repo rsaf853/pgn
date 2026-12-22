@@ -133,10 +133,10 @@ footer .sp{flex:1}
 #adm:not(.on):hover,#adm:not(.on):focus-visible{opacity:1}
 #adm:hover i{border-color:var(--fg)}
 #adm.on i{background:var(--fg);border-color:var(--fg)}
-#mode{font:600 11px var(--sans);letter-spacing:.04em;color:var(--mut);padding:2px 4px}
+#mode{position:fixed;right:44px;bottom:16px;z-index:50;background:var(--bg);font:600 11px var(--sans);letter-spacing:.04em;color:var(--mut);padding:2px 4px}
 #mode:hover{color:var(--fg)}
 #mode.on{color:var(--fg);font-weight:800}
-#lkset{color:var(--mut);display:grid;place-items:center;padding:3px}
+#lkset{position:fixed;right:118px;bottom:15px;z-index:50;background:var(--bg);color:var(--mut);display:grid;place-items:center;padding:3px}
 #lkset:hover{color:var(--fg)}
 #lkset[hidden],#mode[hidden]{display:none}
 #themeBtn{position:absolute;top:18px;right:18px;color:var(--fg);min-width:46px;width:46px;height:34px;display:inline-grid;place-items:center;padding:0}
