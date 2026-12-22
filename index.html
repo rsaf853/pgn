@@ -729,7 +729,7 @@ async function bannerView(){
     <section><div class="bgrid">${rows.map(r=>`<a class="bcard" href="${esc(r.link_url||'#')}" target="_blank" rel="noopener"><img src="${esc(r.image_url)}" alt=""><div class="nm">${esc(r.name||r.link_url)}</div><div class="lk">${esc((r.link_url||'').replace(/^https?:\/\//,''))}</div></a>`).join('')||'<p style="color:var(--mut)">아직 등록된 배너가 없어요.</p>'}</div>
     ${EM?`<div class="bform"><b>배너 등록</b><label>① IMAGE</label><input id="bfi" placeholder="Image URL"><label>② LINK</label><input id="bfl" placeholder="https://…"><label>③ NAME · EMPTY = DOMAIN</label><input id="bfn"><button type="button" class="btn pri" id="bfsave" style="margin-top:16px">SAVE</button><p class="st" id="bfst"></p></div>`:''}
     </section></div>`;
-  placeTheme();
+  placeTheme();setupGambit();
   const sv=document.getElementById('bfsave');
   if(sv)sv.onclick=async()=>{const{error}=await sb.from('banners').insert({image_url:document.getElementById('bfi').value.trim(),link_url:document.getElementById('bfl').value.trim(),name:document.getElementById('bfn').value.trim()});
     if(error)document.getElementById('bfst').textContent=error.message+' (banners.sql을 먼저 실행해 주세요)';else bannerView()};
