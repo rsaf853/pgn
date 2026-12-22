@@ -773,7 +773,7 @@ async function bannerView(){
   const cpBtn=(v,l)=>`<button type="button" class="bk-copy" data-copy="${esc(v)}" aria-label="${l} copy">copy</button>`;
   const line=(v,l,join)=>v?`<div class="bk-line${join?' join':''}"><span>${esc(v)}</span>${cpBtn(v,l)}</div>`:'';
   const myLink=mine.url?prettyUrl(mine.url):'';
-  const myBox=mine.src||mine.title||mine.sub||mine.url?`<div class="bk-mine">${mine.src?`<img src="${esc(mine.src)}" alt="">`:''}${mine.title?`<div class="bk-ink">${esc(mine.title)}</div>`:''}${line(mine.sub,'subtitle')}${line(mine.src,'image')}${line(mine.src2,'image 2',mine.src)}${line(myLink,'link')}</div>`:'';
+  const myBox=mine.src||mine.title||mine.sub||mine.url?`<div class="bk-mine">${mine.src?`<img src="${esc(mine.src)}" alt="">`:''}${mine.title?`<div class="bk-ink">${esc(mine.title)}</div>`:''}${mine.sub?`<div class="bk-line"><span>${esc(mine.sub)}</span></div>`:''}${line(mine.src,'image')}${line(mine.src2,'image 2',mine.src)}${line(myLink,'link')}</div>`:'';
   const card=(r,n)=>{const link=prettyUrl(r.link_url).replace(/^https?:\/\//,''),name=r.name||link;
     return `<div class="bk-card"><a href="${esc(r.link_url||'#')}" target="_blank" rel="noopener"><div class="bk-name"><i class="${n%2?'b':''}"></i><b>${esc(name)}</b></div><div class="bk-url">${esc(link)}</div><div class="bk-pic"><img src="${esc(r.image_url)}" alt=""><span><em>${esc(r.sub||link)}</em></span></div></a>${EM?`<div class="bk-adm"><button type="button" class="bedit" data-id="${esc(r.id)}">edit</button><button type="button" class="bedit" data-del="${esc(r.id)}">remove</button></div>`:''}</div>`};
   app.innerHTML=`
@@ -1250,6 +1250,8 @@ main .bmine .bk-mine img{border:0}
 .bk-ink{background:var(--fg);color:var(--bg);padding:8px 12px;font-weight:800;font-size:14px;overflow-wrap:anywhere}
 .bk-line{display:flex;align-items:center;gap:10px;min-height:30px;padding:3px 12px;border-top:1px solid var(--fg);font-size:13px;line-height:1.4}
 .bk-line:first-child,.bk-line.join{border-top:0}
+.bk-line:has(+.bk-line.join){min-height:0;padding-top:6px;padding-bottom:0}
+.bk-line.join{min-height:0;padding-top:1px;padding-bottom:6px}
 .bk-line span{flex:1;min-width:0;overflow-wrap:anywhere}
 .bk-copy{font-size:12px;font-weight:600;text-decoration:underline}
 .bk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--fg);border-left:1px solid var(--fg)}
