@@ -129,7 +129,7 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 .sheet .err{color:var(--fg);font-weight:600;font-size:13px;min-height:1.3em;margin-top:10px}
 footer{margin-top:56px;padding-top:14px;color:var(--mut);font-size:12px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
 footer .sp{flex:1}
-#adm{position:fixed;right:14px;bottom:14px;z-index:50;width:26px;height:26px;display:grid;place-items:center;padding:0;background:var(--bg)}
+#adm{position:fixed;right:14px;bottom:14px;z-index:50;height:26px;display:flex;align-items:center;gap:6px;padding:0 2px;background:var(--bg);font:600 11px var(--sans);letter-spacing:.04em;color:var(--mut)}
 #adm i{width:12px;height:12px;border:1.5px solid var(--fg);display:block;background:var(--bg)}
 #adm:not(.on){opacity:1;transition:opacity .2s}
 #adm:not(.on):hover,#adm:not(.on):focus-visible{opacity:1}
@@ -183,7 +183,7 @@ footer .sp{flex:1}
   <span class="sp"></span>
   <button id="lkset" type="button" aria-label="Settings" title="Settings" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><path d="M14 4v6M6 14v6"/></svg></button>
   <button id="mode" type="button" hidden>checkmate</button>
-  <button id="adm" type="button" aria-label="Admin" title="Admin"><i></i></button>
+  <button id="adm" type="button" aria-label="Admin" title="Admin"><i></i><span>login</span></button>
 </footer>
 </main>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
@@ -645,6 +645,7 @@ function accountsSheet(){
    checkmate/stalemate toggles edit mode, settings only in edit mode */
 function sync(){
   $('#adm').classList.toggle('on',!!USER);
+  const admLbl=$('#adm span');if(admLbl)admLbl.textContent=USER?'logout':'login';
   const m=$('#mode');m.hidden=!USER;m.textContent=EM?'stalemate':'checkmate';m.classList.toggle('on',!!USER&&EM);
   $('#lkset').hidden=!(USER&&EM);
 }
