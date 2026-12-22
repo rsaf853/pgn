@@ -620,7 +620,7 @@ modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.hidden=true});
 
 function loginSheet(){
-  openSheet(`<h3>ADMIN LOGIN</h3><p>Same account as e4e5.uk. Notes and move comments are stored privately and shown only to you.</p>
+  openSheet(`<h3>ADMIN LOGIN</h3>
   <form id="f"><label>Email</label><input type="email" name="email" required autocomplete="username">
   <label>Password</label><input type="password" name="pw" required autocomplete="current-password">
   <div class="err" id="err"></div>
