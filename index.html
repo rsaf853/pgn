@@ -24,7 +24,7 @@ a{color:inherit;text-underline-offset:3px}
 button,input,textarea,select{font:inherit;letter-spacing:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
-main{position:relative;max-width:1370px;margin:0 auto;padding:24px 36px 70px}
+main{position:relative;max-width:1260px;margin:0 auto;padding:24px 36px 70px}
 .btn{border:1px solid var(--line);padding:6px 11px;font:700 10.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;background:var(--bg)}
 .btn:hover{border-color:var(--fg)}
 .btn.pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -51,7 +51,7 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 .bar input[type="search"]{border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:13px;min-width:170px}
 .bar input[type="search"]:focus{border-color:var(--fg);outline:0}
 .bar .count{margin-left:auto;font:600 11px var(--sans);color:var(--mut);letter-spacing:.05em;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;gap:14px}
 @media(max-width:1080px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.grid{grid-template-columns:1fr}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -204,6 +204,16 @@ footer .sp{flex:1}
  .card .who span{display:block}
  .card .res small{display:block;margin:3px 0 0}
 }
+.titlerow .titletools{width:auto}
+main .say{display:block;line-height:1.2}
+main .say button,main .say .find input{display:inline-block;vertical-align:top;height:1.2em;line-height:1.2;border:0;padding:0;margin:0;background:linear-gradient(var(--fg),var(--fg)) 0 1.08em/100% 2px no-repeat}
+.say .find{white-space:nowrap}
+.say .find input{appearance:none;-webkit-appearance:none;font:inherit;letter-spacing:inherit;color:var(--fg);min-width:0;max-width:12em;outline-offset:3px;position:relative;top:-.035em;background-position:0 1.115em}
+.say .find input::placeholder{color:var(--mut);opacity:1}
+.say .find input::-webkit-search-cancel-button{display:none}
+
+.chk{width:12px;height:12px;border:1.5px solid currentColor;background:linear-gradient(135deg,currentColor 50%,transparent 50%);transition:transform .35s}
+#themeBtn[data-s="dark"] .chk{transform:rotate(180deg)}
 </style>
 </head>
 <body>
@@ -329,8 +339,19 @@ let ready=false,seen=false;
 const showNext=()=>{if(ready&&seen){btn.classList.add('on');out.style.opacity=0}};
 window.introDone=()=>{ready=true;showNext()};
 btn.onclick=()=>{el.classList.add('go');clearInterval(timer);setTimeout(()=>el.remove(),1200)};
-setup();const timer=setInterval(step,900);draw();
+setup();const timer=setInterval(step,780);draw();
 })();</script>
+<style>main .pager{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:28px;font:600 18px/1.2 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+main .pager i{font-style:normal;font-weight:500;color:var(--mut)}
+main .pager .nv{display:flex;align-items:baseline;gap:16px}
+main .pager .nv button{font:inherit;letter-spacing:inherit;color:var(--fg);padding:0 0 1px;border:0;border-bottom:2px solid var(--fg)}</style>
+<style>main .sayrow{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+main .sayrow .say{margin:0;min-width:0}
+main .sayrow #themeSlot{flex:none;align-self:center}
+main .sayrow #themeBtn{position:static;width:38px;min-width:38px;height:24px}</style>
+<style>@media(min-width:1081px){main .grid{grid-template-columns:repeat(3,minmax(0,1fr))}main .card{grid-template-columns:minmax(0,62%) minmax(0,38%)}main .card .meta{padding:11px 10px}}</style>
+<style>body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}main{width:100%;margin:0 auto;padding-top:24px;padding-bottom:24px;flex:none}</style>
+<style>@media(min-width:1081px){main .grid{grid-template-rows:repeat(2,1fr)}}@media(min-width:641px) and (max-width:1080px){main .grid{grid-template-rows:repeat(3,1fr)}}</style>
 <main>
 <button id="themeBtn" type="button" aria-label="Toggle theme"><span class="tsw"><i></i></span></button>
 <div id="app"><div class="landing"><h1 class="title">Queen’s Gambit Declined</h1><div class="loadboard"><i class="" style="animation-delay:0.00s"></i><i class="d" style="animation-delay:0.03s"></i><i class="" style="animation-delay:0.06s"></i><i class="d" style="animation-delay:0.09s"></i><i class="" style="animation-delay:0.12s"></i><i class="d" style="animation-delay:0.15s"></i><i class="" style="animation-delay:0.18s"></i><i class="d" style="animation-delay:0.21s"></i><i class="d" style="animation-delay:0.24s"></i><i class="" style="animation-delay:0.27s"></i><i class="d" style="animation-delay:0.30s"></i><i class="" style="animation-delay:0.33s"></i><i class="d" style="animation-delay:0.36s"></i><i class="" style="animation-delay:0.39s"></i><i class="d" style="animation-delay:0.42s"></i><i class="" style="animation-delay:0.45s"></i><i class="" style="animation-delay:0.48s"></i><i class="d" style="animation-delay:0.51s"></i><i class="" style="animation-delay:0.54s"></i><i class="d" style="animation-delay:0.57s"></i><i class="" style="animation-delay:0.60s"></i><i class="d" style="animation-delay:0.63s"></i><i class="" style="animation-delay:0.66s"></i><i class="d" style="animation-delay:0.69s"></i><i class="d" style="animation-delay:0.72s"></i><i class="" style="animation-delay:0.75s"></i><i class="d" style="animation-delay:0.78s"></i><i class="" style="animation-delay:0.81s"></i><i class="d" style="animation-delay:0.84s"></i><i class="" style="animation-delay:0.87s"></i><i class="d" style="animation-delay:0.90s"></i><i class="" style="animation-delay:0.93s"></i><i class="" style="animation-delay:0.96s"></i><i class="d" style="animation-delay:0.99s"></i><i class="" style="animation-delay:1.02s"></i><i class="d" style="animation-delay:1.05s"></i><i class="" style="animation-delay:1.08s"></i><i class="d" style="animation-delay:1.11s"></i><i class="" style="animation-delay:1.14s"></i><i class="d" style="animation-delay:1.17s"></i><i class="d" style="animation-delay:1.20s"></i><i class="" style="animation-delay:1.23s"></i><i class="d" style="animation-delay:1.26s"></i><i class="" style="animation-delay:1.29s"></i><i class="d" style="animation-delay:1.32s"></i><i class="" style="animation-delay:1.35s"></i><i class="d" style="animation-delay:1.38s"></i><i class="" style="animation-delay:1.41s"></i><i class="" style="animation-delay:1.44s"></i><i class="d" style="animation-delay:1.47s"></i><i class="" style="animation-delay:1.50s"></i><i class="d" style="animation-delay:1.53s"></i><i class="" style="animation-delay:1.56s"></i><i class="d" style="animation-delay:1.59s"></i><i class="" style="animation-delay:1.62s"></i><i class="d" style="animation-delay:1.65s"></i><i class="d" style="animation-delay:1.68s"></i><i class="" style="animation-delay:1.71s"></i><i class="d" style="animation-delay:1.74s"></i><i class="" style="animation-delay:1.77s"></i><i class="d" style="animation-delay:1.80s"></i><i class="" style="animation-delay:1.83s"></i><i class="d" style="animation-delay:1.86s"></i><i class="" style="animation-delay:1.89s"></i></div></div></div>
@@ -571,6 +592,13 @@ function cardHtml(g,i){
       <div class="sub">${esc(cap(g.speed||''))} ${clockWord(g)} · ${g.rated?'Rated':'Casual'}${g.variant&&g.variant!=='standard'?' · '+esc(cap(g.variant)):''}<br>${Math.ceil(finalPly/2)} moves${hasNote?' · <span class="note">✎ note</span>':''}</div>
     </div></a>`;
 }
+let LOCK_H=0,LOCK_W=0;
+function lockHeight(){
+  app.style.minHeight='';
+  if(LOCK_W!==innerWidth){LOCK_W=innerWidth;LOCK_H=0}
+  LOCK_H=Math.max(LOCK_H,app.offsetHeight);
+  app.style.minHeight=LOCK_H+'px';
+}
 function listView(){
   rescueTheme();
   CUR=null;
@@ -595,17 +623,16 @@ function listView(){
   if(PAGE>pages)PAGE=pages;if(PAGE<1)PAGE=1;
   const pageList=list.slice((PAGE-1)*PER,PAGE*PER);
   const nums=[];for(let n=1;n<=pages;n++){if(n===1||n===pages||Math.abs(n-PAGE)<=1)nums.push(n);else if(nums[nums.length-1]!=='…')nums.push('…')}
-  const pager=pages>1?`<nav class="pager"><button class="arr" data-page="${PAGE-1}" ${PAGE===1?'disabled':''} aria-label="Previous page">←</button><button class="arr" data-page="${PAGE+1}" ${PAGE===pages?'disabled':''} aria-label="Next page">→</button></nav>`:'';
+  const pager=pages>1?`<nav class="pager"><span>${PAGE} <i>/ ${pages}</i></span><span class="nv">${PAGE>1?`<button data-page="${PAGE-1}">Prev</button>`:''}${PAGE<pages?`<button data-page="${PAGE+1}">Next</button>`:''}</span></nav>`:'<nav class="pager"><span>1 <i>/ 1</i></span></nav>';
   app.innerHTML=`
-  <div class="titlerow"><h1 class="title">Queen’s Gambit Declined</h1>
-  <div class="titletools"><span id="themeSlot"></span>
-  <input type="search" id="q" placeholder="Opening, ECO…" value="${esc(FILTER.q)}"><span id="admSlot"></span></div></div>
-  <div class="say" id="filterBar">${(()=>{
+  <div class="titlerow"><h1 class="title">Queen’s Gambit<br>Declined</h1>
+  <div class="titletools"><span id="admSlot"></span></div></div>
+  <div class="sayrow"><div class="say" id="filterBar">${(()=>{
     const sp=['all',...speeds],sv=vis.filter(g=>FILTER.speed==='all'||g.speed===FILTER.speed);
     const win=n=>sv.filter(g=>g.winner&&sideName(g,g.winner)===n).length,dr=sv.filter(g=>!g.winner&&g.status!=='started'&&g.status!=='created').length;
     const R={all:sv.length+' total',a:win(NAMES.a)+' Anderson wins',draw:dr+' draws',b:win(NAMES.b)+' Spencer wins'},K=Object.keys(R);
     const ns=sp[(sp.indexOf(FILTER.speed)+1)%sp.length],nr=K[(K.indexOf(FILTER.result)+1)%K.length];
-    return `<button data-speed="${esc(ns)}" title="Change time control"><span class="roll"><span>${esc(FILTER.speed==='all'?'All':cap(FILTER.speed))}</span></span></button> games, <button data-result="${nr}" title="Change result"><span class="roll"><span>${R[FILTER.result]}</span></span></button>`})()}</div>
+    return `<button data-speed="${esc(ns)}" title="Change time control"><span class="roll"><span>${esc(FILTER.speed==='all'?'All':cap(FILTER.speed))}</span></span></button> games, <button data-result="${nr}" title="Change result"><span class="roll"><span>${R[FILTER.result]}</span></span></button>, <label class="find">opening <input type="search" id="q" placeholder="any" aria-label="Search opening or ECO" value="${esc(FILTER.q)}" style="width:${Math.max(1.75,FILTER.q.length*.6+.2)}em"></label>`})()}</div><span id="themeSlot"></span></div>
   ${list.length?`<div class="grid">${pageList.map(cardHtml).join('')}</div>${pager}`
   :`<div class="empty"><b>No games match.</b><br>Loosen the filters a little.</div>`}`;
   $('#filterBar').addEventListener('click',e=>{
@@ -615,6 +642,7 @@ function listView(){
   });
   const q=$('#q');q.addEventListener('input',()=>{FILTER.q=q.value;PAGE=1;ANIMATE=false;
     const pos=q.selectionStart;listView();const nq=$('#q');nq.focus();nq.setSelectionRange(pos,pos)});
+  placeTheme();lockHeight();
   app.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{location.hash='#/page/'+b.dataset.page});
   ANIMATE=false;
   app.querySelectorAll('[data-hide]').forEach(el=>el.addEventListener('click',e=>{
@@ -628,6 +656,7 @@ function moveLabel(ply){ /* ply is 1-based count of half-moves played */
   return ply<1?'Start':(ply%2?((ply+1)/2)+'. ':(ply/2)+'… ')+CUR.g.G.M[ply-1];
 }
 function gameView(id){
+  app.style.minHeight='';
   rescueTheme();
   const g=GAMES.find(x=>x.id===id&& (EM||!HIDDEN.has(x.id)));
   if(!g){app.innerHTML=`<a class="back" href="#/">← All games</a><div class="empty" style="margin-top:20px"><b>That game is not in the collection.</b></div>`;return}
