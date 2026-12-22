@@ -121,7 +121,12 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 .pbar span{color:var(--mut);font-weight:600}
 .pbar i{display:inline-block;width:10px;height:10px;border:1px solid var(--fg);margin-right:7px}
 .pbar i.b{background:var(--fg)}
-.controls{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.controls{display:flex;gap:20px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.controls button{display:inline-flex;align-items:center;gap:6px;padding:3px 0;font:600 13.5px var(--sans);letter-spacing:-.02em;color:var(--fg);border-bottom:2px solid transparent}
+.controls button:hover{border-bottom-color:var(--fg)}
+.controls button.dim{color:var(--mut)}
+.controls button.dim:hover{color:var(--fg)}
+.controls .ico{width:15px;height:11px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:square;stroke-linejoin:miter}
 .controls .pos{margin-left:auto;font:600 12px var(--sans);color:var(--mut);font-variant-numeric:tabular-nums}
 .pz-h{display:flex;justify-content:space-between;font:600 10px var(--sans);letter-spacing:.06em;color:var(--mut);padding-bottom:6px;border-bottom:1px solid var(--fg)}
 .pz-mv{max-height:min(56vh,480px);overflow:auto;border-bottom:1px solid var(--line)}
@@ -214,9 +219,6 @@ main .say button,main .say .find input{display:inline-block;vertical-align:top;h
 .say .find input::-webkit-search-cancel-button{display:none}
 
 .chk{width:12px;height:12px;border:1.5px solid currentColor;background:linear-gradient(135deg,currentColor 50%,transparent 50%);transition:transform .35s}
-.controls .btn{height:30px;display:inline-flex;align-items:center;justify-content:center}
-.controls .btn[aria-label]{width:30px;padding:0}
-.controls .ico{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
 #themeBtn[data-s="dark"] .chk{transform:rotate(180deg)}
 </style>
 <style>
@@ -706,13 +708,13 @@ function gameView(id){
       <div class="gboard" id="gboard"></div>
       <div class="pbar" id="botBar"></div>
       <div class="controls">
-        <button class="btn" data-go="start" aria-label="Start"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2L2 6l4 4M10 2L6 6l4 4"/></svg></button>
-        <button class="btn" data-go="-1" aria-label="Back"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M8 2L4 6l4 4"/></svg></button>
-        <button class="btn" data-go="play" id="playBtn">Play</button>
-        <button class="btn" data-go="1" aria-label="Forward"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4"/></svg></button>
-        <button class="btn" data-go="end" aria-label="End"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l4 4-4 4M6 2l4 4-4 4"/></svg></button>
-        <button class="btn" data-go="flip">Flip</button>
-        <button class="btn" id="copyPgn">Copy PGN</button>
+        <button class="dim" data-go="start" aria-label="Start"><svg class="ico" viewBox="0 0 15 11" aria-hidden="true"><path d="M2 1v9M13 1L6 5.5 13 10"/></svg>start</button>
+        <button data-go="-1" aria-label="Back"><svg class="ico" viewBox="0 0 15 11" aria-hidden="true"><path d="M14 5.5H2M6 1L1.5 5.5 6 10"/></svg>prev</button>
+        <button data-go="play" id="playBtn">play</button>
+        <button data-go="1" aria-label="Forward">next<svg class="ico" viewBox="0 0 15 11" aria-hidden="true"><path d="M1 5.5h12M9 1l4.5 4.5L9 10"/></svg></button>
+        <button class="dim" data-go="end" aria-label="End">end<svg class="ico" viewBox="0 0 15 11" aria-hidden="true"><path d="M13 1v9M2 1l7 4.5L2 10"/></svg></button>
+        <button class="dim" data-go="flip">flip</button>
+        <button class="dim" id="copyPgn">copy pgn</button>
         <span class="pos" id="posLbl"></span>
       </div>
       ${g.G.bad?`<p class="locked-note">The score stops parsing at “${esc(g.G.bad)}” — the board shows the last position I could read.</p>`:''}
@@ -729,9 +731,9 @@ function gameView(id){
   });
   $('#copyPgn').onclick=async()=>{
     const head=`[White "${sideName(g,'white')}"]\n[Black "${sideName(g,'black')}"]\n[Result "${g.res.score.replace(/–/g,'-').replace(/½/g,'1/2')}"]\n[ECO "${g.op.eco}"]\n[Opening "${g.op.name}"]\n\n`;
-    try{await navigator.clipboard.writeText(head+g.pgn);$('#copyPgn').textContent='Copied'}
+    try{await navigator.clipboard.writeText(head+g.pgn);$('#copyPgn').textContent='copied'}
     catch(e){$('#copyPgn').textContent='Copy failed'}
-    setTimeout(()=>{const b=$('#copyPgn');if(b)b.textContent='Copy PGN'},1600);
+    setTimeout(()=>{const b=$('#copyPgn');if(b)b.textContent='copy pgn'},1600);
   };
   const nb=$('#noteBox');
   if(nb){let t;nb.addEventListener('input',()=>{
@@ -747,9 +749,9 @@ function goPly(n){
 }
 function togglePlay(){
   if(!CUR)return;
-  if(CUR.timer){clearInterval(CUR.timer);CUR.timer=null;$('#playBtn').textContent='Play';return}
+  if(CUR.timer){clearInterval(CUR.timer);CUR.timer=null;$('#playBtn').textContent='play';return}
   if(CUR.ply>=CUR.g.G.M.length)CUR.ply=0;
-  $('#playBtn').textContent='Pause';
+  $('#playBtn').textContent='pause';
   CUR.timer=setInterval(()=>{
     if(CUR.ply>=CUR.g.G.M.length){togglePlay();return}
     goPly(CUR.ply+1);
