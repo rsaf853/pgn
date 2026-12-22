@@ -371,6 +371,7 @@ function cardHtml(g){
     </div></a>`;
 }
 function listView(){
+  rescueTheme();
   CUR=null;
   if(LOADERR==='noacct'){
     app.innerHTML=`<h1 class="title">K. Anderson <em>vs</em> R. Spencer</h1>
@@ -425,6 +426,7 @@ function moveLabel(ply){ /* ply is 1-based count of half-moves played */
   return ply<1?'Start':(ply%2?((ply+1)/2)+'. ':(ply/2)+'… ')+CUR.g.G.M[ply-1];
 }
 function gameView(id){
+  rescueTheme();
   const g=GAMES.find(x=>x.id===id);
   if(!g){app.innerHTML=`<a class="back" href="#/">← All games</a><div class="empty" style="margin-top:20px"><b>That game is not in the collection.</b></div>`;return}
   CUR={g,ply:g.G.M.length,flip:sideName(g,'white')!==NAMES.a,timer:null};
@@ -628,8 +630,13 @@ try{const t=sessionStorage.getItem('pgn-theme');if(t)document.documentElement.da
 paintTheme();
 
 /* ---------- routing + boot ---------- */
+function rescueTheme(){
+  const btn=$('#themeBtn');
+  if(btn&&app.contains(btn))document.querySelector('main').prepend(btn);
+}
 function placeTheme(){
   const btn=$('#themeBtn'),stats=$('#app .stats');
+  if(!btn)return;
   if(stats){btn.classList.add('on-box');stats.appendChild(btn)}
   else{btn.classList.remove('on-box');document.querySelector('main').prepend(btn)}
 }
