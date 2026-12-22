@@ -1014,7 +1014,7 @@ addEventListener('hashchange',route);
     /* new games appear on their own: re-check Lichess every minute
        while the list is open, re-render only if something changed */
     if(!demo)setInterval(async()=>{
-      if(/^#\/game\//.test(location.hash)||LOADERR)return;
+      if(/^#\/(game|banners)/.test(location.hash)||LOADERR)return;
       const before=GAMES.length+'|'+(GAMES[0]&&GAMES[0].id)+'|'+(GAMES[0]&&GAMES[0].lastMoveAt);
       try{await loadGames()}catch(e){return}
       const after=GAMES.length+'|'+(GAMES[0]&&GAMES[0].id)+'|'+(GAMES[0]&&GAMES[0].lastMoveAt);
