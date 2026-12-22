@@ -113,7 +113,7 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 .ghead .res{font:800 20px var(--sans)}
 .gmeta{color:var(--mut);font-size:13px;margin:0 0 20px}
 .gmeta .op{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--fg)}
-.glay{display:grid;grid-template-columns:560px 380px;gap:34px;align-items:start;justify-content:space-between}
+.glay{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:34px;align-items:start}
 @media(max-width:1080px){.glay{grid-template-columns:minmax(0,560px) minmax(0,1fr)}}
 @media(max-width:900px){.glay{grid-template-columns:1fr}}
 .gboard{border:1px solid var(--fg)}
