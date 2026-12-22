@@ -49,7 +49,26 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 .bar input[type="search"]{border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:13px;min-width:170px}
 .bar input[type="search"]:focus{border-color:var(--fg);outline:0}
 .bar .count{margin-left:auto;font:600 11px var(--sans);color:var(--mut);letter-spacing:.05em;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));grid-auto-rows:1fr;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:14px}
+@media(max-width:1080px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card.rise{animation:rise .55s cubic-bezier(.22,.8,.3,1) both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.fadein{animation:fadein .6s ease both}
+.pager{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:26px;flex-wrap:wrap}
+.pager button{min-width:32px;height:32px;padding:0 8px;font:600 12px var(--sans);color:var(--mut);border:1px solid transparent}
+.pager button:hover{color:var(--fg);border-color:var(--line)}
+.pager button.on{color:var(--bg);background:var(--fg);border-color:var(--fg)}
+.pager button:disabled{opacity:.3;pointer-events:none}
+.pager .dots{color:var(--mut);padding:0 2px}
+.landing{padding-top:12vh;text-align:left}
+.landing .title{margin-bottom:34px}
+.loadboard{display:grid;grid-template-columns:repeat(8,22px);grid-template-rows:repeat(8,22px);border:1.5px solid var(--fg);width:max-content}
+.loadboard i{background:var(--bg)}
+.loadboard i.d{background:var(--soft)}
+@keyframes fill{0%,100%{opacity:.15}50%{opacity:1}}
+.loadboard i{animation:fill 1.6s ease-in-out infinite}
 @media(max-width:420px){.grid{grid-template-columns:1fr}}
 .card{display:grid;height:100%;grid-template-columns:minmax(0,57%) minmax(0,43%);border:1px solid var(--line);text-decoration:none;background:var(--bg)}
 .card:hover{border-color:var(--fg)}
@@ -184,7 +203,7 @@ footer .sp{flex:1}
 <body>
 <main>
 <button id="themeBtn" type="button" aria-label="Toggle theme"><span class="tsw"><i></i></span></button>
-<div id="app"><p class="empty" style="margin-top:34px">Loading games from Lichess…</p></div>
+<div id="app"><div class="landing"><h1 class="title">Queen’s Gambit Declined</h1><div class="loadboard"><i class="" style="animation-delay:0.00s"></i><i class="d" style="animation-delay:0.03s"></i><i class="" style="animation-delay:0.06s"></i><i class="d" style="animation-delay:0.09s"></i><i class="" style="animation-delay:0.12s"></i><i class="d" style="animation-delay:0.15s"></i><i class="" style="animation-delay:0.18s"></i><i class="d" style="animation-delay:0.21s"></i><i class="d" style="animation-delay:0.24s"></i><i class="" style="animation-delay:0.27s"></i><i class="d" style="animation-delay:0.30s"></i><i class="" style="animation-delay:0.33s"></i><i class="d" style="animation-delay:0.36s"></i><i class="" style="animation-delay:0.39s"></i><i class="d" style="animation-delay:0.42s"></i><i class="" style="animation-delay:0.45s"></i><i class="" style="animation-delay:0.48s"></i><i class="d" style="animation-delay:0.51s"></i><i class="" style="animation-delay:0.54s"></i><i class="d" style="animation-delay:0.57s"></i><i class="" style="animation-delay:0.60s"></i><i class="d" style="animation-delay:0.63s"></i><i class="" style="animation-delay:0.66s"></i><i class="d" style="animation-delay:0.69s"></i><i class="d" style="animation-delay:0.72s"></i><i class="" style="animation-delay:0.75s"></i><i class="d" style="animation-delay:0.78s"></i><i class="" style="animation-delay:0.81s"></i><i class="d" style="animation-delay:0.84s"></i><i class="" style="animation-delay:0.87s"></i><i class="d" style="animation-delay:0.90s"></i><i class="" style="animation-delay:0.93s"></i><i class="" style="animation-delay:0.96s"></i><i class="d" style="animation-delay:0.99s"></i><i class="" style="animation-delay:1.02s"></i><i class="d" style="animation-delay:1.05s"></i><i class="" style="animation-delay:1.08s"></i><i class="d" style="animation-delay:1.11s"></i><i class="" style="animation-delay:1.14s"></i><i class="d" style="animation-delay:1.17s"></i><i class="d" style="animation-delay:1.20s"></i><i class="" style="animation-delay:1.23s"></i><i class="d" style="animation-delay:1.26s"></i><i class="" style="animation-delay:1.29s"></i><i class="d" style="animation-delay:1.32s"></i><i class="" style="animation-delay:1.35s"></i><i class="d" style="animation-delay:1.38s"></i><i class="" style="animation-delay:1.41s"></i><i class="" style="animation-delay:1.44s"></i><i class="d" style="animation-delay:1.47s"></i><i class="" style="animation-delay:1.50s"></i><i class="d" style="animation-delay:1.53s"></i><i class="" style="animation-delay:1.56s"></i><i class="d" style="animation-delay:1.59s"></i><i class="" style="animation-delay:1.62s"></i><i class="d" style="animation-delay:1.65s"></i><i class="d" style="animation-delay:1.68s"></i><i class="" style="animation-delay:1.71s"></i><i class="d" style="animation-delay:1.74s"></i><i class="" style="animation-delay:1.77s"></i><i class="d" style="animation-delay:1.80s"></i><i class="" style="animation-delay:1.83s"></i><i class="d" style="animation-delay:1.86s"></i><i class="" style="animation-delay:1.89s"></i></div></div></div>
 <footer>
   <span class="sp"></span>
   <button id="lkset" type="button" aria-label="Settings" title="Settings" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><path d="M14 4v6M6 14v6"/></svg></button>
@@ -283,7 +302,7 @@ function openingOf(g){
 }
 
 /* ---------- state ---------- */
-let GAMES=[],NOTES={},HIDDEN=new Set(),USER=null,EM=false,LOADERR='',FILTER={speed:'all',result:'all',q:'',sort:'new'},SHOWN=60;
+let GAMES=[],NOTES={},HIDDEN=new Set(),USER=null,EM=false,LOADERR='',FILTER={speed:'all',result:'all',q:'',sort:'new'},PAGE=1,ANIMATE=true;const PER=6;
 let CUR=null; /* current game view {g,ply,flip,timer} */
 const demo=new URLSearchParams(location.search).has('demo');
 
@@ -343,7 +362,16 @@ async function loadGames(){
   if(r.status===404){LOADERR='notfound';return}
   if(!r.ok)throw new Error('Lichess returned '+r.status);
   const text=await r.text();
+  try{localStorage.setItem('pgn-cache-v1',JSON.stringify({a:acct.a,b:acct.b,text}))}catch(e){}
   GAMES=text.trim().split('\n').filter(Boolean).map(l=>prep(JSON.parse(l)));
+}
+function cachedGames(){
+  if(demo)return false;
+  try{const c=JSON.parse(localStorage.getItem('pgn-cache-v1')||'null');
+    if(c&&c.text){ACCT=ACCT||{a:c.a,b:c.b};
+      GAMES=c.text.trim().split('\n').filter(Boolean).map(l=>prep(JSON.parse(l)));
+      return GAMES.length>0}}catch(e){}
+  return false;
 }
 async function loadNotes(){
   if(demo)return;
@@ -398,12 +426,12 @@ function filtered(){
   list.sort((x,y)=>FILTER.sort==='new'?y.createdAt-x.createdAt:x.createdAt-y.createdAt);
   return list;
 }
-function cardHtml(g){
+function cardHtml(g,i){
   const finalPly=g.G.M.length,flip=sideName(g,'white')!==NAMES.a;
   const w=g.players.white,b=g.players.black;
   const hasNote=USER&&NOTES[g.id]&&(NOTES[g.id].note||Object.keys(NOTES[g.id].comments||{}).length);
   const hid=HIDDEN.has(g.id);
-  return `<a class="card${hid?' is-hidden':''}" href="#/game/${esc(g.id)}">
+  return `<a class="card${hid?' is-hidden':''}${ANIMATE?' rise':''}" ${ANIMATE?`style="animation-delay:${(i||0)*0.07}s"`:``} href="#/game/${esc(g.id)}">
     ${EM?`<span class="hidebtn" role="button" data-hide="${esc(g.id)}">${hid?'Show':'Hide'}</span>`:''}
     <div class="bd">${boardHtml(g.G.P[finalPly].b,{flip,last:lastSq(g.G,finalPly)})}</div>
     <div class="meta">
@@ -433,6 +461,11 @@ function listView(){
   const draws=vis.filter(g=>!g.winner&&g.status!=='started'&&g.status!=='created').length;
   const speeds=[...new Set(GAMES.map(g=>g.speed).filter(Boolean))];
   const list=filtered();
+  const pages=Math.max(1,Math.ceil(list.length/PER));
+  if(PAGE>pages)PAGE=pages;if(PAGE<1)PAGE=1;
+  const pageList=list.slice((PAGE-1)*PER,PAGE*PER);
+  const nums=[];for(let n=1;n<=pages;n++){if(n===1||n===pages||Math.abs(n-PAGE)<=1)nums.push(n);else if(nums[nums.length-1]!=='…')nums.push('…')}
+  const pager=pages>1?`<nav class="pager"><button data-page="${PAGE-1}" ${PAGE===1?'disabled':''} aria-label="Previous page">‹</button>${nums.map(n=>n==='…'?'<span class="dots">…</span>':`<button data-page="${n}" class="${n===PAGE?'on':''}">${n}</button>`).join('')}<button data-page="${PAGE+1}" ${PAGE===pages?'disabled':''} aria-label="Next page">›</button></nav>`:'';
   app.innerHTML=`
   <div class="titlerow"><h1 class="title">Queen’s Gambit Declined</h1>
   <div class="titletools"><span id="themeSlot"></span>
@@ -452,17 +485,17 @@ function listView(){
     <button class="btn${FILTER.result==='draw'?' on':''}" data-result="draw">Draw</button>
     <button class="btn${FILTER.result==='b'?' on':''}" data-result="b">Spencer</button>
   </div>
-  ${list.length?`<div class="grid">${list.slice(0,SHOWN).map(cardHtml).join('')}</div>
-  ${list.length>SHOWN?`<button class="btn more" id="moreBtn">Show more (${list.length-SHOWN} left)</button>`:''}`
+  ${list.length?`<div class="grid">${pageList.map(cardHtml).join('')}</div>${pager}`
   :`<div class="empty"><b>No games match.</b><br>Loosen the filters a little.</div>`}`;
   $('#filterBar').addEventListener('click',e=>{
     const s=e.target.closest('[data-speed]'),r=e.target.closest('[data-result]');
-    if(s){FILTER.speed=s.dataset.speed;SHOWN=60;listView()}
-    else if(r){FILTER.result=r.dataset.result;SHOWN=60;listView()}
+    if(s){FILTER.speed=s.dataset.speed;PAGE=1;ANIMATE=true;listView();placeTheme()}
+    else if(r){FILTER.result=r.dataset.result;PAGE=1;ANIMATE=true;listView();placeTheme()}
   });
-  const q=$('#q');q.addEventListener('input',()=>{FILTER.q=q.value;SHOWN=60;
+  const q=$('#q');q.addEventListener('input',()=>{FILTER.q=q.value;PAGE=1;ANIMATE=false;
     const pos=q.selectionStart;listView();const nq=$('#q');nq.focus();nq.setSelectionRange(pos,pos)});
-  const more=$('#moreBtn');if(more)more.onclick=()=>{SHOWN+=60;listView()};
+  app.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{location.hash='#/page/'+b.dataset.page});
+  ANIMATE=false;
   app.querySelectorAll('[data-hide]').forEach(el=>el.addEventListener('click',e=>{
     e.preventDefault();e.stopPropagation();toggleHidden(el.dataset.hide);
   }));
@@ -612,7 +645,9 @@ function paintCommentList(){
   ul.querySelectorAll('[data-ply]').forEach(b=>b.onclick=()=>goPly(+b.dataset.ply));
 }
 document.addEventListener('keydown',e=>{
-  if(!CUR||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(!CUR){if(e.key==='ArrowRight')location.hash='#/page/'+(PAGE+1);
+    else if(e.key==='ArrowLeft'&&PAGE>1)location.hash='#/page/'+(PAGE-1);return}
   if(e.key==='ArrowLeft')goPly(CUR.ply-1);
   else if(e.key==='ArrowRight')goPly(CUR.ply+1);
   else if(e.key==='Home')goPly(0);
@@ -699,7 +734,8 @@ function placeTheme(){
 function route(){
   if(CUR&&CUR.timer)clearInterval(CUR.timer);
   const m=/^#\/game\/([\w-]+)/.exec(location.hash);
-  if(m)gameView(m[1]);else listView();
+  const pm=/^#\/page\/(\d+)/.exec(location.hash);
+  if(m)gameView(m[1]);else{PAGE=pm?+pm[1]:1;ANIMATE=true;listView()}
   placeTheme();placeAdm();
   window.scrollTo(0,0);
 }
@@ -711,6 +747,7 @@ addEventListener('hashchange',route);
         if(!USER)EM=false;sync();
         await loadNotes();route();});}
     sync();
+    if(cachedGames()){await loadHidden();route()}
     await loadGames();
     await loadHidden();
     await loadNotes();
