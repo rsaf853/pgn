@@ -57,12 +57,13 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 .card.rise{animation:rise .55s cubic-bezier(.22,.8,.3,1) both}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 .fadein{animation:fadein .6s ease both}
-.pager{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:26px;flex-wrap:wrap}
-.pager button{min-width:32px;height:32px;padding:0 8px;font:600 12px var(--sans);color:var(--mut);border:1px solid transparent}
-.pager button:hover{color:var(--fg);border-color:var(--line)}
-.pager button.on{color:var(--bg);background:var(--fg);border-color:var(--fg)}
-.pager button:disabled{opacity:.3;pointer-events:none}
-.pager .dots{color:var(--mut);padding:0 2px}
+.pager{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:34px}
+.pager button{padding:4px 2px;font:600 11px var(--sans);letter-spacing:.1em;color:var(--mut);border-bottom:1.5px solid transparent}
+.pager button:hover{color:var(--fg)}
+.pager button.on{color:var(--fg);border-bottom-color:var(--fg)}
+.pager button:disabled{opacity:.25;pointer-events:none}
+.pager .arr{font-size:15px;letter-spacing:0;padding:4px 6px}
+.pager .dots{color:var(--mut);font-size:11px}
 .landing{padding-top:12vh;text-align:left}
 .landing .title{margin-bottom:34px}
 .loadboard{display:grid;grid-template-columns:repeat(8,22px);grid-template-rows:repeat(8,22px);border:1.5px solid var(--fg);width:max-content}
@@ -466,7 +467,7 @@ function listView(){
   if(PAGE>pages)PAGE=pages;if(PAGE<1)PAGE=1;
   const pageList=list.slice((PAGE-1)*PER,PAGE*PER);
   const nums=[];for(let n=1;n<=pages;n++){if(n===1||n===pages||Math.abs(n-PAGE)<=1)nums.push(n);else if(nums[nums.length-1]!=='…')nums.push('…')}
-  const pager=pages>1?`<nav class="pager"><button data-page="${PAGE-1}" ${PAGE===1?'disabled':''} aria-label="Previous page">‹</button>${nums.map(n=>n==='…'?'<span class="dots">…</span>':`<button data-page="${n}" class="${n===PAGE?'on':''}">${n}</button>`).join('')}<button data-page="${PAGE+1}" ${PAGE===pages?'disabled':''} aria-label="Next page">›</button></nav>`:'';
+  const pager=pages>1?`<nav class="pager"><button class="arr" data-page="${PAGE-1}" ${PAGE===1?'disabled':''} aria-label="Previous page">←</button>${nums.map(n=>n==='…'?'<span class="dots">…</span>':`<button data-page="${n}" class="${n===PAGE?'on':''}">${n}</button>`).join('')}<button class="arr" data-page="${PAGE+1}" ${PAGE===pages?'disabled':''} aria-label="Next page">→</button></nav>`:'';
   app.innerHTML=`
   <div class="titlerow"><h1 class="title">Queen’s Gambit Declined</h1>
   <div class="titletools"><span id="themeSlot"></span>
