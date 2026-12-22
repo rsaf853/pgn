@@ -51,7 +51,7 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 .bar input[type="search"]{border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:13px;min-width:170px}
 .bar input[type="search"]:focus{border-color:var(--fg);outline:0}
 .bar .count{margin-left:auto;font:600 11px var(--sans);color:var(--mut);letter-spacing:.05em;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:248px;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:204px;gap:14px}
 @media(max-width:1080px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.grid{grid-template-columns:1fr}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -76,13 +76,13 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 @keyframes fill{0%,100%{opacity:.15}50%{opacity:1}}
 .loadboard i{animation:fill 1.6s ease-in-out infinite}
 @media(max-width:420px){.grid{grid-template-columns:1fr}}
-.card{display:grid;height:100%;grid-template-columns:248px minmax(0,1fr);border:1px solid var(--line);text-decoration:none;background:var(--bg)}
+.card{display:grid;height:100%;grid-template-columns:204px minmax(0,1fr);border:1px solid var(--line);text-decoration:none;background:var(--bg)}
 .card:hover{border-color:var(--fg)}
 .card{position:relative}
 .card.is-hidden{opacity:.42}
 .hidebtn{position:absolute;top:8px;right:8px;z-index:3;border:1px solid var(--fg);background:var(--bg);color:var(--fg);padding:3px 9px;font:700 10px var(--sans);letter-spacing:.09em;text-transform:uppercase}
 .hidebtn:hover{background:var(--fg);color:var(--bg)}
-.card .bd{border-right:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}.card .cbd{width:248px;height:248px;flex:none}
+.card .bd{border-right:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}.card .cbd{width:204px;height:204px;flex:none}
 .card .meta{overflow:hidden;padding:12px 13px;display:flex;flex-direction:column;gap:5px;min-width:0}
 .card .res{font:800 21px/1 var(--sans);letter-spacing:-.04em}
 .card .res small{font:700 9.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-left:6px}
@@ -90,7 +90,7 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 .card .who i{display:inline-block;width:9px;height:9px;border:1px solid var(--fg);margin-right:6px;vertical-align:-1px}
 .card .who i.b{background:var(--fg)}
 .card .who span{color:var(--mut);font-weight:500}
-.card .op{font-family:var(--serif);font-style:italic;font-size:14.5px;line-height:1.3;margin-top:2px;}
+.card .op{font-family:var(--serif);font-style:italic;font-size:13px;line-height:1.3;margin-top:2px;}
 .card .op b{font-family:var(--sans);font-style:normal;font-size:10px;font-weight:800;letter-spacing:.08em;border:1px solid var(--fg);padding:1px 4px;margin-right:6px;vertical-align:2px}
 .card .sub{margin-top:auto;font:600 10.5px/1.7 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .card .sub .note{color:var(--fg)}
@@ -372,7 +372,7 @@ main .pager .nv button{font:inherit;letter-spacing:inherit;color:var(--fg);paddi
 main .sayrow .say{margin:0;min-width:0}
 main .sayrow #themeSlot{flex:none;align-self:center}
 main .sayrow #themeBtn{position:static;width:38px;min-width:38px;height:24px}</style>
-<style>@media(min-width:1081px){main .grid{grid-template-columns:repeat(2,minmax(0,1fr))}main .card{grid-template-columns:248px minmax(0,1fr)}main .card .meta{padding:11px 10px}}</style>
+<style>@media(min-width:1081px){main .grid{grid-template-columns:repeat(3,minmax(0,1fr))}main .card{grid-template-columns:204px minmax(0,1fr)}main .card .meta{padding:11px 10px}}</style>
 <style>body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}main{width:100%;margin:0 auto;padding-top:24px;padding-bottom:24px;flex:none}</style>
 <style>@media(min-width:1081px){main .grid{grid-template-rows:repeat(2,1fr)}}@media(min-width:641px) and (max-width:1080px){main .grid{grid-template-rows:repeat(3,1fr)}}</style>
 <main>
