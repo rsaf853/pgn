@@ -678,7 +678,8 @@ function listView(){
   });
   const q=$('#q');q.addEventListener('input',()=>{FILTER.q=q.value;PAGE=1;ANIMATE=false;
     const pos=q.selectionStart;listView();const nq=$('#q');nq.focus();nq.setSelectionRange(pos,pos)});
-  placeTheme();setupGambit();lockHeight();
+  placeTheme();setupGambit();
+  app.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='COPIED';setTimeout(()=>b.textContent='COPY',1200)}catch(e){}});lockHeight();
   app.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{location.hash='#/page/'+b.dataset.page});
   ANIMATE=false;
   app.querySelectorAll('[data-hide]').forEach(el=>el.addEventListener('click',e=>{
@@ -719,7 +720,7 @@ async function bannerView(){
   let mine={},rows=[];
   if(sb){try{const{data}=await sb.from('settings').select('value').eq('key','home').single();mine=(data&&data.value&&data.value.ban&&data.value.ban.mine)||{}}catch(e){}
     try{const{data}=await sb.from('banners').select('*').order('sort').order('created_at');rows=data||[]}catch(e){}}
-  const cp=(k,v,sub)=>`<div class="bcp"><b>${k}</b><span>${esc(v||'—')}</span>${sub?`<br><span style="color:var(--mut)">${esc(sub)}</span>`:''}</div>`;
+  const cp=(k,v,sub)=>`<div class="bcp"><b>${k}</b><span>${esc(v||'—')}</span>${v?` <button type="button" class="btn" data-copy="${esc(v)}" style="padding:2px 8px;font-size:10px">COPY</button>`:''}${sub?`<br><span style="color:var(--mut)">${esc(sub)}</span>`:''}</div>`;
   app.innerHTML=`
   <div class="titlerow"><h1 class="title">Queen’s Gambit<br>${gambitBtn('Accepted','Declined?','#/')}</h1>
   <div class="titletools"><span id="admSlot"></span></div></div>
