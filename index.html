@@ -113,8 +113,7 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 .ghead .res{font:800 20px var(--sans)}
 .gmeta{color:var(--mut);font-size:13px;margin:0 0 20px}
 .gmeta .op{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--fg)}
-.glay{display:grid;grid-template-columns:330px minmax(0,1fr);gap:40px;align-items:start}
-.gside{min-width:0}.gmain{min-width:0}.gmain .gboard{width:min(100%,calc(100vh - 190px));margin:0 auto}.gmain .pbar,.gmain .controls{width:min(100%,calc(100vh - 190px));margin-left:auto;margin-right:auto}
+.glay{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:34px;align-items:start}
 @media(max-width:900px){.glay{grid-template-columns:1fr}}
 .gboard{border:1px solid var(--fg)}
 .pbar{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;font:700 13px var(--sans)}
@@ -270,6 +269,7 @@ main .pager .arr:disabled{opacity:.2;cursor:default}
 <div id="intro"><div class="col" style="left:0.0%;--i:0"></div><div class="col" style="left:12.5%;--i:1"></div><div class="col" style="left:25.0%;--i:2"></div><div class="col" style="left:37.5%;--i:3"></div><div class="col" style="left:50.0%;--i:4"></div><div class="col" style="left:62.5%;--i:5"></div><div class="col" style="left:75.0%;--i:6"></div><div class="col" style="left:87.5%;--i:7"></div><canvas></canvas><b>1. d4 d5</b><span></span><button id="intro-next" aria-label="next move"><i style="--i:0">n</i><i style="--i:1">e</i><i style="--i:2">x</i><i style="--i:3">t</i><i class="sp" style="--i:4"></i><i style="--i:5">m</i><i style="--i:6">o</i><i style="--i:7">v</i><i style="--i:8">e</i><i class="sp" style="--i:9"></i><i style="--i:10">→</i></button></div>
 <script>(()=>{
 try{if(sessionStorage.getItem('pgn-intro')){document.getElementById('intro').remove();return}}catch(e){}
+
 
 // 말 디자인: 스톤턴
 const TAU=Math.PI*2,SEG=20;
@@ -684,26 +684,13 @@ function gameView(id){
   CUR={g,ply:g.G.M.length,flip:sideName(g,'white')!==NAMES.a,timer:null};
   const note=NOTES[g.id]||{note:'',comments:{}};
   app.innerHTML=`
-  <div class="glay">
-    <div class="gside">
   <a class="back" href="#/">← All games</a>
   <div class="ghead"><h1>${esc(sideName(g,'white'))} — ${esc(sideName(g,'black'))}</h1><span class="res">${g.res.score}</span></div>
   <p class="gmeta"><span class="op">${g.op.eco?esc(g.op.eco)+' · ':''}${esc(g.op.name)}</span><br>
   ${esc(cap(g.speed||''))} ${clockWord(g)} · ${g.rated?'Rated':'Casual'}${g.variant&&g.variant!=='standard'?' · '+esc(cap(g.variant)):''} · ${esc(statusWord(g.status))} · ${Math.ceil(g.G.M.length/2)} moves
   </p>
-
-      <div class="pz-h"><span>MOVES</span><span>GAME · ${esc(g.id)}</span></div>
-      <div class="pz-mv" id="moves"></div>
-      ${USER?`<div class="panel">
-        <h2>Note · only you</h2>
-        ${NOTES.__err?`<p class="locked-note">Notes table is not set up yet (${esc(NOTES.__err)}). Run <b>supabase.sql</b> from the repo once in the Supabase SQL editor.</p>`
-          :EM?`<textarea id="noteBox" placeholder="What happened in this game…">${esc(note.note)}</textarea><div class="saved" id="savedMsg"></div>`
-          :note.note?`<p class="note-ro">${esc(note.note)}</p>`
-          :`<p class="locked-note">No note yet.</p>`}
-      </div>`:''}
-      <div class="panel" id="commentListPanel" ${USER?'':'hidden'}><h2>Move comments</h2><ul class="clist" id="commentList"></ul></div>
-    </div>
-    <div class="gmain">
+  <div class="glay">
+    <div>
       <div class="pbar" id="topBar"></div>
       <div class="gboard" id="gboard"></div>
       <div class="pbar" id="botBar"></div>
@@ -719,6 +706,18 @@ function gameView(id){
       </div>
       ${g.G.bad?`<p class="locked-note">The score stops parsing at “${esc(g.G.bad)}” — the board shows the last position I could read.</p>`:''}
       <div class="panel" id="commentPanel"></div>
+    </div>
+    <div>
+      <div class="pz-h"><span>MOVES</span><span>GAME · ${esc(g.id)}</span></div>
+      <div class="pz-mv" id="moves"></div>
+      ${USER?`<div class="panel">
+        <h2>Note · only you</h2>
+        ${NOTES.__err?`<p class="locked-note">Notes table is not set up yet (${esc(NOTES.__err)}). Run <b>supabase.sql</b> from the repo once in the Supabase SQL editor.</p>`
+          :EM?`<textarea id="noteBox" placeholder="What happened in this game…">${esc(note.note)}</textarea><div class="saved" id="savedMsg"></div>`
+          :note.note?`<p class="note-ro">${esc(note.note)}</p>`
+          :`<p class="locked-note">No note yet.</p>`}
+      </div>`:''}
+      <div class="panel" id="commentListPanel" ${USER?'':'hidden'}><h2>Move comments</h2><ul class="clist" id="commentList"></ul></div>
     </div>
   </div>`;
   document.querySelector('.controls').addEventListener('click',e=>{
