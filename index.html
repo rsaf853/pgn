@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>pgn — K. Anderson · R. Spencer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23fff'/%3E%3Crect width='4' height='4' fill='%23111'/%3E%3Crect x='4' y='4' width='4' height='4' fill='%23111'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap">
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#8b8b8b;--line:#e9e9e9;--soft:#f6f6f6;--hl:rgba(0,0,0,.055);--hl2:rgba(0,0,0,.11);
+--cw:#fff;--ck:#111;--cwl:#111;--ckl:#111;
+--sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+--serif:"Newsreader","Iowan Old Style",Georgia,serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070707;--fg:#f2f2f2;--mut:#777;--line:#2a2a2a;--soft:#111;--hl:rgba(255,255,255,.07);--hl2:rgba(255,255,255,.17);--cw:#f2f2f2;--ck:#070707;--cwl:#070707;--ckl:#f2f2f2}}
+:root[data-theme="dark"]{--bg:#070707;--fg:#f2f2f2;--mut:#777;--line:#2a2a2a;--soft:#111;--hl:rgba(255,255,255,.07);--hl2:rgba(255,255,255,.17);--cw:#f2f2f2;--ck:#070707;--cwl:#070707;--ckl:#f2f2f2}
+*{box-sizing:border-box;border-radius:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.55 var(--sans);letter-spacing:-.025em;-webkit-font-smoothing:antialiased}
+::selection{background:var(--fg);color:var(--bg)}
+a{color:inherit;text-underline-offset:3px}
+button,input,textarea,select{font:inherit;letter-spacing:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+main{position:relative;max-width:1370px;margin:0 auto;padding:24px 36px 70px}
+.btn{border:1px solid var(--line);padding:6px 11px;font:700 10.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;background:var(--bg)}
+.btn:hover{border-color:var(--fg)}
+.btn.pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+h1.title{font:800 clamp(30px,5.4vw,52px)/1.05 var(--sans);letter-spacing:-.055em;margin:10px 0 22px}
+h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-spacing:-.02em}
+.stats{position:relative;display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--fg);margin:0 0 18px}
+.stats div{flex:1 1 120px;padding:12px 14px;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font:800 24px/1.1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.stats span{font:700 9.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 20px}
+.bar .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.bar input[type="search"]{border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:13px;min-width:170px}
+.bar input[type="search"]:focus{border-color:var(--fg);outline:0}
+.bar .count{margin-left:auto;font:600 11px var(--sans);color:var(--mut);letter-spacing:.05em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));grid-auto-rows:1fr;gap:14px}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+.card{display:grid;height:100%;grid-template-columns:minmax(0,57%) minmax(0,43%);border:1px solid var(--line);text-decoration:none;background:var(--bg)}
+.card:hover{border-color:var(--fg)}
+.card .bd{border-right:1px solid var(--line);display:flex}.card .cbd{flex:1}
+.card .meta{padding:12px 13px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.card .res{font:800 21px/1 var(--sans);letter-spacing:-.04em}
+.card .res small{font:700 9.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-left:6px}
+.card .who{font:600 12.5px/1.45 var(--sans)}
+.card .who i{display:inline-block;width:9px;height:9px;border:1px solid var(--fg);margin-right:6px;vertical-align:-1px}
+.card .who i.b{background:var(--fg)}
+.card .who span{color:var(--mut);font-weight:500}
+.card .op{font-family:var(--serif);font-style:italic;font-size:14.5px;line-height:1.3;margin-top:2px;min-height:2.6em}
+.card .op b{font-family:var(--sans);font-style:normal;font-size:10px;font-weight:800;letter-spacing:.08em;border:1px solid var(--fg);padding:1px 4px;margin-right:6px;vertical-align:2px}
+.card .sub{margin-top:auto;font:600 10.5px/1.7 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.card .sub .note{color:var(--fg)}
+.empty{border:1px dashed var(--mut);padding:34px 20px;text-align:center;color:var(--mut);font-size:14px}
+.empty b{color:var(--fg)}
+.more{display:block;margin:22px auto 0}
+.cbd{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));background:var(--bg)}
+.cbd .sq{aspect-ratio:1;display:grid;place-items:center;position:relative}
+.cbd .sq.d{background:var(--hl2)}
+.cbd .sq.lm::before{content:"";position:absolute;inset:0;background:var(--fg);opacity:.17}
+.cbd .co{position:absolute;font:700 8px/1 var(--sans);color:var(--mut);z-index:2}
+.cbd .co.r{left:2px;top:2px}.cbd .co.f{right:2px;bottom:2px}
+.cbd .bnpc{width:86%;height:86%;fill:var(--pf);stroke:var(--ps);stroke-width:1.4;stroke-linejoin:round;position:relative}
+.bnpc.w{--pf:var(--cw);--ps:var(--cwl);--pe:#111}
+.bnpc.k{--pf:var(--ck);--ps:var(--ckl);--pe:var(--cw)}
+.back{display:inline-block;margin:0 0 4px;font:700 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--mut)}
+.back:hover{color:var(--fg)}
+.ghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px;margin-bottom:4px}
+.ghead h1{font:800 clamp(24px,4vw,38px)/1.1 var(--sans);letter-spacing:-.05em;margin:0}
+.ghead .res{font:800 20px var(--sans)}
+.gmeta{color:var(--mut);font-size:13px;margin:0 0 20px}
+.gmeta .op{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--fg)}
+.glay{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:34px;align-items:start}
+@media(max-width:900px){.glay{grid-template-columns:1fr}}
+.gboard{border:1px solid var(--fg)}
+.pbar{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;font:700 13px var(--sans)}
+.pbar span{color:var(--mut);font-weight:600}
+.pbar i{display:inline-block;width:10px;height:10px;border:1px solid var(--fg);margin-right:7px}
+.pbar i.b{background:var(--fg)}
+.controls{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.controls .pos{margin-left:auto;font:600 12px var(--sans);color:var(--mut);font-variant-numeric:tabular-nums}
+.moves{border:1px solid var(--line);padding:14px 16px;max-height:430px;overflow:auto;font-size:14.5px;line-height:2}
+.moves .no{color:var(--mut);font-weight:600;margin-right:2px;font-size:12.5px}
+.moves button{padding:1px 5px;font-weight:550;position:relative}
+.moves button:hover{background:var(--hl)}
+.moves button.on{background:var(--fg);color:var(--bg)}
+.moves button.has::after{content:"";position:absolute;right:1px;top:3px;width:4px;height:4px;background:currentColor}
+.moves .pair{display:inline-block;margin-right:12px;white-space:nowrap}
+.panel{border:1px solid var(--line);padding:14px 16px;margin-top:14px}
+.panel h2{font:700 10px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.panel textarea{width:100%;border:1px solid var(--line);background:var(--bg);padding:10px;font-size:14px;line-height:1.6;resize:vertical;min-height:92px}
+.panel textarea:focus,.panel input:focus{border-color:var(--fg);outline:0}
+.panel input[type="text"]{width:100%;border:1px solid var(--line);background:var(--bg);padding:8px 11px;font-size:14px}
+.saved{font:600 10.5px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin-top:7px;min-height:1.2em}
+.clist{margin:0;padding:0;list-style:none;font-size:13.5px}
+.clist li{padding:6px 0;border-top:1px solid var(--line)}
+.clist li:first-child{border-top:0}
+.clist button{font-weight:700;padding:0}
+.clist span{color:var(--mut)}
+.locked-note{color:var(--mut);font-size:13.5px;margin:0}
+.note-ro{white-space:pre-wrap;font-size:14px;line-height:1.65;margin:0}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:18px}
+.modal[hidden]{display:none}
+.sheet{background:var(--bg);color:var(--fg);border:1px solid var(--fg);width:min(400px,100%);padding:22px}
+.sheet h3{margin:0 0 4px;font:800 18px var(--sans);letter-spacing:-.03em}
+.sheet p{color:var(--mut);font-size:13px;margin:0 0 14px}
+.sheet label{display:block;font:700 10px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:12px 0 5px}
+.sheet input{width:100%;border:1px solid var(--line);background:var(--bg);padding:9px 11px;font-size:14px}
+.sheet input:focus{border-color:var(--fg);outline:0}
+.sheet .acts{display:flex;gap:6px;margin-top:18px;justify-content:flex-end}
+.sheet .err{color:var(--fg);font-weight:600;font-size:13px;min-height:1.3em;margin-top:10px}
+footer{margin-top:56px;padding-top:14px;color:var(--mut);font-size:12px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+footer .sp{flex:1}
+#adm{width:18px;height:18px;display:grid;place-items:center;padding:0}
+#adm i{width:7px;height:7px;border:1px solid var(--mut);display:block;background:var(--bg)}
+#adm:not(.on){opacity:0;transition:opacity .2s}
+#adm:not(.on):hover,#adm:not(.on):focus-visible{opacity:1}
+#adm:hover i{border-color:var(--fg)}
+#adm.on i{background:var(--fg);border-color:var(--fg)}
+#mode{font:600 11px var(--sans);letter-spacing:.04em;color:var(--mut);padding:2px 4px}
+#mode:hover{color:var(--fg)}
+#mode.on{color:var(--fg);font-weight:800}
+#lkset{color:var(--mut);display:grid;place-items:center;padding:3px}
+#lkset:hover{color:var(--fg)}
+#lkset[hidden],#mode[hidden]{display:none}
+#themeBtn{position:absolute;top:18px;right:18px;color:var(--fg);min-width:46px;width:46px;height:34px;display:inline-grid;place-items:center;padding:0}
+/* theme switch: a square knob slides inside a rectangular track (same as k) */
+.tsw{position:relative;display:block;width:38px;height:20px;border:1.5px solid currentColor}
+.tsw i{position:absolute;top:2px;left:2px;width:13px;height:13px;background:currentColor;transition:left .35s cubic-bezier(.6,0,.2,1)}
+#themeBtn[data-s="dark"] .tsw i{left:20px}
+#themeBtn:hover .tsw{background:var(--hl)}
+#themeBtn.on-box{top:-40px;right:-4px}
+.stats .tsw{color:var(--fg);font:inherit;letter-spacing:normal;text-transform:none}
+@media(max-width:720px){
+ main{padding:18px 18px 70px}
+ h1.title{font-size:clamp(24px,7vw,34px);margin-bottom:26px}
+ .stats div{flex:1 1 40%;padding:10px 12px}
+ .stats div:nth-child(2){border-right:0}
+ .stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+ .stats b{font-size:20px}
+ .bar{gap:5px}
+ .bar input[type="search"]{flex:1 1 140px;min-width:0}
+ .bar .count{margin-left:0}
+ .card{grid-template-columns:minmax(0,52%) minmax(0,48%)}
+ .card .meta{padding:10px 11px;gap:4px}
+ .card .res{font-size:18px}
+ .card .who{font-size:12px}
+ .card .op{font-size:13.5px}
+ .card .sub{font-size:10px;line-height:1.6}
+ #themeBtn.on-box{right:0}
+ .ghead h1{font-size:24px}
+ .moves{max-height:300px}
+}
+@media(max-width:380px){
+ .card .who span{display:block}
+ .card .res small{display:block;margin:3px 0 0}
+}
+</style>
+</head>
+<body>
+<main>
+<button id="themeBtn" type="button" aria-label="Toggle theme"><span class="tsw"><i></i></span></button>
+<div id="app"><p class="empty" style="margin-top:34px">Loading games from Lichess…</p></div>
+<footer>
+  <span class="sp"></span>
+  <button id="lkset" type="button" aria-label="Settings" title="Settings" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><path d="M14 4v6M6 14v6"/></svg></button>
+  <button id="mode" type="button" hidden>checkmate</button>
+  <button id="adm" type="button" aria-label="Admin" title="Admin"><i></i></button>
+</footer>
+</main>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+'use strict';
+/* ---------- config ---------- */
+const NAMES={a:'K. Anderson',b:'R. Spencer'};
+/* Lichess usernames: local override (Accounts button) wins; otherwise the two
+   accounts linked on e4e5.uk are read from its public settings, so there is
+   nothing to configure twice. */
+let ACCT=null;try{ACCT=JSON.parse(localStorage.getItem('pgn-acct')||'null')}catch(e){}
+const SB_URL='https://pqktacursqpgmdyxwlxm.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxa3RhY3Vyc3FwZ21keXh3bHhtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5OTQ1NzAsImV4cCI6MjEwODU3MDU3MH0.TPlYNV9t5EkhkYKTDank8nQp8BUnWs6ge9nOVaHgQN8';
+const sb=window.supabase?supabase.createClient(SB_URL,SB_KEY):null;
+
+/* ---------- tiny SAN engine + pieces (same set as e4e5.uk) ---------- */
+const FL='abcdefgh',isW=c=>c!=='.'&&c===c.toUpperCase();
+function reach(b,i,t){const p=b[i].toLowerCase(),r=i>>3,f=i&7,dr=(t>>3)-r,df=(t&7)-f,ar=Math.abs(dr),af=Math.abs(df);
+ if(p==='n')return(ar===1&&af===2)||(ar===2&&af===1);if(p==='k')return Math.max(ar,af)===1;
+ const d=p==='b'?ar===af:p==='r'?(dr===0||df===0):(ar===af||dr===0||df===0);if(!d||(!dr&&!df))return false;
+ const sr=Math.sign(dr),sf=Math.sign(df);let rr=r+sr,ff=f+sf;while(rr*8+ff!==t){if(b[rr*8+ff]!=='.')return false;rr+=sr;ff+=sf}return true}
+function atk(b,t,byW){for(let i=0;i<64;i++){const c=b[i];if(c==='.'||isW(c)!==byW)continue;
+ if(c.toLowerCase()==='p'){const dr=(t>>3)-(i>>3),df=(t&7)-(i&7);if(Math.abs(df)===1&&dr===(byW?-1:1))return true}else if(reach(b,i,t))return true}return false}
+function sanMove(S,m){const s=m.replace(/[+#!?]/g,'').replace(/0-0/g,'O-O'),w=S.w,b=S.b;
+ if(/^O-O(-O)?$/.test(s)){const q=s==='O-O-O',r=w?7:0,k=r*8+4,kt=r*8+(q?2:6),rf=r*8+(q?0:7),rt=r*8+(q?3:5);if(b[k].toLowerCase()!=='k')return null;const nb=b.slice();nb[kt]=nb[k];nb[k]='.';nb[rt]=nb[rf];nb[rf]='.';return{b:nb,w:!w,ep:-1}}
+ const pm=/^([KQRBN])?([a-h])?([1-8])?(x)?([a-h][1-8])(=[QRBN])?$/.exec(s);if(!pm)return null;
+ const P=pm[1]||'P',ff=pm[2]?FL.indexOf(pm[2]):-1,fr=pm[3]?8-+pm[3]:-1,t=(8-+pm[5][1])*8+FL.indexOf(pm[5][0]),pc=w?P:P.toLowerCase(),cand=[];
+ for(let i=0;i<64;i++){if(b[i]!==pc)continue;if(ff>=0&&(i&7)!==ff)continue;if(fr>=0&&(i>>3)!==fr)continue;const tc=b[t];if(tc!=='.'&&isW(tc)===w)continue;let ok=false;
+  if(P==='P'){const dr=(t>>3)-(i>>3),df=(t&7)-(i&7),dir=w?-1:1;
+   if(df===0&&tc==='.'&&(dr===dir||(dr===2*dir&&(i>>3)===(w?6:1)&&b[i+dir*8]==='.')))ok=true;else if(Math.abs(df)===1&&dr===dir&&(tc!=='.'||t===S.ep))ok=true}
+  else ok=reach(b,i,t);if(!ok)continue;
+  const nb=b.slice();nb[t]=nb[i];nb[i]='.';if(P==='P'&&t===S.ep&&b[t]==='.')nb[t+(w?8:-8)]='.';
+  if(atk(nb,nb.indexOf(w?'K':'k'),!w))continue;cand.push([i,nb])}
+ if(cand.length!==1)return null;const[i,nb]=cand[0];let ep=-1;
+ if(P==='P'){if(Math.abs((t>>3)-(i>>3))===2)ep=(i+t)/2;if(pm[6])nb[t]=w?pm[6][1]:pm[6][1].toLowerCase();else if((t>>3)===(w?0:7))nb[t]=w?'Q':'q'}
+ return{b:nb,w:!w,ep}}
+const BNSYM='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id=\"bnP\" viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"11.5\" r=\"5\"/><rect x=\"13.5\" y=\"18\" width=\"13\" height=\"2.6\" rx=\"1.3\"/><path d=\"M15 31.5q.6-8 3-11h4q2.4 3 3 11z\"/><path d=\"M9 34.5h22v3H9z\"/><path d=\"M11.5 31.5h17v3h-17z\"/></symbol><symbol id=\"bnR\" viewBox=\"0 0 40 40\"><path d=\"M12 7h4v3h2.5V7h3v3H24V7h4v8.5l-2.5 2.5v10.5l3 3H11.5l3-3V18L12 15.5z\"/><path d=\"M12.5 18.5h15M14 22h12\" style=\"fill:none;stroke:var(--pe);stroke-width:1.1\"/><path d=\"M9 34.5h22v3H9z\"/><path d=\"M11.5 31.5h17v3h-17z\"/></symbol><symbol id=\"bnN\" viewBox=\"0 0 40 40\"><path d=\"M12 31.5C12 27 13.5 24 17 21.5C14.5 22.5 11.5 23 9.5 21.5Q7.5 20 8.5 17.5C10 15.5 12.5 14 13.5 11.5L14 6.5L17 9C21 8 27 10.5 29.5 17.5C31.5 23 30 28 29.5 31.5z\"/><circle cx=\"15.3\" cy=\"12.9\" r=\"1.1\" style=\"fill:var(--pe);stroke:none\"/><path d=\"M23.5 12.5C26.5 16.5 27 22 25.5 28\" style=\"fill:none;stroke:var(--pe);stroke-width:1.1\"/><path d=\"M9.5 19.5q2 .6 3.8-.4\" style=\"fill:none;stroke:var(--pe);stroke-width:1.1\"/><path d=\"M9 34.5h22v3H9z\"/><path d=\"M11.5 31.5h17v3h-17z\"/></symbol><symbol id=\"bnB\" viewBox=\"0 0 40 40\"><circle cx=\"20\" cy=\"5.5\" r=\"2.2\"/><path d=\"M20 8c-4.5 0-6.5 4-6.5 8 0 3 1.5 5 3 6h7c1.5-1 3-3 3-6 0-4-2-8-6.5-8z\"/><path d=\"M17 23l-1.5 8.5h9L23 23z\"/><path d=\"M20.5 11.5l3 4.5M15 22.5h10\" style=\"fill:none;stroke:var(--pe);stroke-width:1.1\"/><path d=\"M9 34.5h22v3H9z\"/><path d=\"M11.5 31.5h17v3h-17z\"/></symbol><symbol id=\"bnQ\" viewBox=\"0 0 40 40\"><path d=\"M9.5 13l3.7 13.5h13.6L30.5 13l-5.5 6-5-10-5 10z\"/><circle cx=\"9.5\" cy=\"11.5\" r=\"1.9\"/><circle cx=\"14.8\" cy=\"7.8\" r=\"1.9\"/><circle cx=\"20\" cy=\"6.5\" r=\"1.9\"/><circle cx=\"25.2\" cy=\"7.8\" r=\"1.9\"/><circle cx=\"30.5\" cy=\"11.5\" r=\"1.9\"/><path d=\"M12.5 26.5h15l1.5 5H11z\"/><path d=\"M14 23h12\" style=\"fill:none;stroke:var(--pe);stroke-width:1.1\"/><path d=\"M9 34.5h22v3H9z\"/><path d=\"M11.5 31.5h17v3h-17z\"/></symbol><symbol id=\"bnK\" viewBox=\"0 0 40 40\"><path d=\"M18.5 1.5h3v3h3v3h-3V10h-3V7.5h-3v-3h3z\"/><path d=\"M20 11c6.5 0 10 4.5 9 10.5L27.5 27h-15L11 21.5C10 15.5 13.5 11 20 11z\"/><path d=\"M12 27h16l2 4.5H10z\"/><path d=\"M13 20h14M12.5 25h15\" style=\"fill:none;stroke:var(--pe);stroke-width:1.1\"/><path d=\"M9 34.5h22v3H9z\"/><path d=\"M11.5 31.5h17v3h-17z\"/></symbol></defs></svg>';
+document.body.insertAdjacentHTML('afterbegin',BNSYM);
+const CXSTART='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+function cxFen(f){const a=String(f).trim().split(/\s+/),b=[];for(const row of(a[0]||'').split('/'))for(const c of row){if(/\d/.test(c))for(let i=0;i<+c;i++)b.push('.');else b.push(c)}if(b.length!==64)return null;const ep=a[3]&&a[3]!=='-'?(8-+a[3][1])*8+FL.indexOf(a[3][0]):-1;return{b,w:a[1]!=='b',ep}}
+function parsePgn(pgn,fen){
+  const head={};let body=String(pgn||'');
+  body=body.replace(/\[(\w+)\s+"([^"]*)"\]/g,(m,k,v)=>{head[k]=v;return' '});
+  let t=body;for(let i=0;i<6;i++)t=t.replace(/\([^()]*\)/g,' ');
+  t=t.replace(/\{[^}]*\}/g,' ').replace(/;.*$/gm,' ').replace(/\$\d+/g,' ').replace(/\d+\.(\.\.)?/g,' ');
+  const tokens=t.split(/\s+/).filter(x=>x&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(x));
+  const S0=cxFen(fen||head.FEN||CXSTART)||cxFen(CXSTART),P=[S0],M=[];let S=S0,bad=null;
+  for(const tok of tokens){const n=sanMove(S,tok);if(!n){bad=tok;break}S=n;P.push(S);M.push(tok)}
+  return{head,P,M,bad,tokens};
+}
+const lastSq=(G,p)=>{if(p<1)return[];const a=G.P[p-1].b,b=G.P[p].b,r=[];for(let i=0;i<64;i++)if(a[i]!==b[i])r.push(i);return r};
+function boardHtml(b,opt){
+  opt=opt||{};const idx=[...Array(64).keys()];if(opt.flip)idx.reverse();
+  const lm=new Set(opt.last||[]);
+  return '<div class="cbd">'+idx.map((i,k)=>{
+    const r=i>>3,f=i&7,c=b[i],dr=k>>3,dc=k&7;
+    return `<div class="sq${(r+f)%2?' d':''}${lm.has(i)?' lm':''}">`+
+      (opt.coords&&dc===0?`<span class="co r">${8-r}</span>`:'')+
+      (opt.coords&&dr===7?`<span class="co f">${FL[f]}</span>`:'')+
+      (c==='.'?'':`<svg class="bnpc ${c===c.toUpperCase()?'w':'k'}" viewBox="0 0 40 40" aria-hidden="true"><use href="#bn${c.toUpperCase()}"/></svg>`)+
+      '</div>';
+  }).join('')+'</div>';
+}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+/* opening fallback when Lichess sends none (variants, very short games) */
+const OPENINGS=[
+ ['e4 e5 f4 exf4','C33',"King's Gambit Accepted"],['e4 e5 f4','C30',"King's Gambit"],
+ ['e4 e5 Nf3 Nc6 Bb5','C60','Ruy Lopez'],['e4 e5 Nf3 Nc6 Bc4','C50','Italian Game'],
+ ['e4 e5 Nf3 Nf6','C42','Petrov Defence'],['e4 e5 Nf3 d6','C41','Philidor Defence'],
+ ['e4 e5 Bc4','C23',"Bishop's Opening"],['e4 e5 Nc3','C25','Vienna Game'],
+ ['e4 e5','C20',"King's Pawn Opening"],['e4 c5','B20','Sicilian Defence'],
+ ['e4 e6','C00','French Defence'],['e4 c6','B10','Caro-Kann Defence'],
+ ['e4 d5','B01','Scandinavian Defence'],['e4 d6','B07','Pirc Defence'],
+ ['e4 g6','B06','Modern Defence'],['e4 Nf6','B02','Alekhine Defence'],
+ ['d4 d5 c4','D06',"Queen's Gambit"],['d4 Nf6 c4 e6 Nc3 Bb4','E20','Nimzo-Indian Defence'],
+ ['d4 Nf6 c4 g6','E60',"King's Indian Defence"],['d4 Nf6','A48','Indian Defence'],
+ ['d4 d5','D00',"Queen's Pawn Game"],['d4 f5','A80','Dutch Defence'],
+ ['c4','A10','English Opening'],['Nf3','A04','Réti Opening'],['g3','A00',"King's Fianchetto Opening"],
+ ['e4','B00',"King's Pawn Opening"],['d4','A40',"Queen's Pawn Game"]];
+function openingOf(g){
+  if(g.opening&&g.opening.name)return{eco:g.opening.eco||'',name:g.opening.name};
+  const seq=g.G.M.map(m=>m.replace(/[+#!?]/g,'')).join(' ');
+  for(const[pre,eco,name]of OPENINGS)if(seq===pre||seq.startsWith(pre+' '))return{eco,name};
+  return{eco:'',name:g.variant&&g.variant!=='standard'?cap(g.variant):'—'};
+}
+
+/* ---------- state ---------- */
+let GAMES=[],NOTES={},USER=null,EM=false,LOADERR='',FILTER={speed:'all',result:'all',q:'',sort:'new'},SHOWN=60;
+let CUR=null; /* current game view {g,ply,flip,timer} */
+const demo=new URLSearchParams(location.search).has('demo');
+
+function sideName(g,colour){ /* who (Anderson/Spencer) played this colour */
+  const id=String(((g.players[colour]||{}).user||{}).id||'').toLowerCase();
+  if(ACCT&&id===String(ACCT.a).toLowerCase())return NAMES.a;
+  if(ACCT&&id===String(ACCT.b).toLowerCase())return NAMES.b;
+  return colour==='white'?NAMES.a:NAMES.b;
+}
+function resultOf(g){
+  if(g.status==='started'||g.status==='created')return{score:'·',label:'Live'};
+  if(g.winner==='white')return{score:'1–0',label:sideName(g,'white')+' won'};
+  if(g.winner==='black')return{score:'0–1',label:sideName(g,'black')+' won'};
+  return{score:'½–½',label:'Draw'};
+}
+const statusWord=s=>({mate:'checkmate',resign:'resignation',outoftime:'time',timeout:'time',draw:'draw',stalemate:'stalemate',aborted:'aborted',noStart:'no start',cheat:'cheat detection'})[s]||s||'';
+function clockWord(g){
+  if(!g.clock)return g.speed==='correspondence'?'correspondence':'no clock';
+  const m=g.clock.initial/60,init=Number.isInteger(m)?m:Math.round(m*10)/10;
+  return init+'+'+g.clock.increment;
+}
+function prep(g){
+  g.G=parsePgn(g.pgn,g.initialFen);
+  g.op=openingOf(g);
+  g.res=resultOf(g);
+  return g;
+}
+
+/* ---------- data ---------- */
+async function resolveAccounts(){
+  if(ACCT&&ACCT.a&&ACCT.b)return ACCT;
+  if(sb){try{
+    const{data}=await sb.from('settings').select('value').eq('key','home').single();
+    const li=data&&data.value&&data.value.live&&data.value.live.li;
+    if(li&&li.w&&li.b){ACCT={a:li.w,b:li.b};return ACCT}
+  }catch(e){}}
+  return null;
+}
+const DEMO=[
+ {id:'demo1',rated:true,variant:'standard',speed:'rapid',status:'mate',winner:'black',
+  createdAt:Date.now()-864e5*2,lastMoveAt:Date.now()-864e5*2+18e5,clock:{initial:900,increment:10},
+  players:{white:{user:{id:'anderson',name:'anderson'},rating:1712},black:{user:{id:'spencer',name:'spencer'},rating:1890}},
+  opening:{eco:'B90',name:'Sicilian Defense: Najdorf Variation, English Attack'},
+  pgn:'1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5 7. Nb3 Be6 8. f3 h5 9. Qd2 Nbd7 10. O-O-O Rc8 11. Kb1 Be7 12. Nd5 Nxd5 13. exd5 Bf5 14. Bd3 Bxd3 15. Qxd3 Bg5 16. Bf2 O-O 17. h4 Bh6 18. g4 hxg4 19. fxg4 e4 20. Qxe4 Re8 21. Qg2 Re2 22. Nd4 Rd2 23. Rxd2 Bxd2 24. g5 Ne5 25. Rd1 Ba5 26. Nf5 Qc7 27. Bd4 Nc4 28. b3 Na3+ 29. Kb2 Nb5 30. Bxg7 Bc3+ 31. Kb1 Bxg7 32. Rd3 Nc3+ 33. Kc1 Nxa2+ 34. Kd1 Nb4 35. Rd2 Bc3 36. Re2 Nxd5 37. Qf3 Qc5 38. Nh6+ Kh8 39. Nxf7+ Kg7 40. Rf2 Ne3+ 41. Kc1 Qa3+ 42. Kb1 Qa1# 0-1'},
+ {id:'demo2',rated:false,variant:'standard',speed:'blitz',status:'resign',winner:'white',
+  createdAt:Date.now()-864e5*5,lastMoveAt:Date.now()-864e5*5+6e5,clock:{initial:300,increment:3},
+  players:{white:{user:{id:'spencer',name:'spencer'},rating:1884},black:{user:{id:'anderson',name:'anderson'},rating:1705}},
+  opening:{eco:'C39',name:"King's Gambit Accepted: Kieseritzky Gambit"},
+  pgn:'1. e4 e5 2. f4 exf4 3. Nf3 g5 4. h4 g4 5. Ne5 Nf6 6. Bc4 d5 7. exd5 Bd6 8. d4 Nh5 9. O-O Qxh4 10. Qe1 Qxe1 11. Rxe1 O-O 12. Nc3 Bf5 13. Bd2 Nd7 14. Nxd7 Bxd7 15. Rxe5 Bxe5 16. dxe5 Rae8 17. Re1 f3 18. gxf3 gxf3 19. Kf2 Kh8 20. Bf1 Rg8 21. Be3 Rg2+ 22. Bxg2 fxg2 23. Kxg2 Rg8+ 24. Kf3 Bh3 25. Ke4 1-0'}
+];
+async function loadGames(){
+  if(demo){ACCT={a:'anderson',b:'spencer'};GAMES=DEMO.map(prep);return}
+  const acct=await resolveAccounts();
+  if(!acct){LOADERR='noacct';return}
+  const url=`https://lichess.org/api/games/user/${encodeURIComponent(acct.a)}?vs=${encodeURIComponent(acct.b)}&max=300&pgnInJson=true&opening=true&clocks=false&evals=false&accuracy=false`;
+  const r=await fetch(url,{headers:{Accept:'application/x-ndjson'}});
+  if(r.status===404){LOADERR='notfound';return}
+  if(!r.ok)throw new Error('Lichess returned '+r.status);
+  const text=await r.text();
+  GAMES=text.trim().split('\n').filter(Boolean).map(l=>prep(JSON.parse(l)));
+}
+async function loadNotes(){
+  if(demo)return;
+  NOTES={};
+  if(!sb||!USER)return;
+  const{data,error}=await sb.from('pgn_notes').select('game_id,note,comments');
+  if(error){NOTES={__err:error.message};return}
+  for(const row of data||[])NOTES[row.game_id]={note:row.note||'',comments:row.comments||{}};
+}
+async function saveNote(gameId){
+  const el=$('#savedMsg');
+  if(demo){if(el)el.textContent='Saved · only you can see this';return}
+  if(el)el.textContent='Saving…';
+  const n=NOTES[gameId]||{note:'',comments:{}};
+  const{error}=await sb.from('pgn_notes').upsert({game_id:gameId,note:n.note,comments:n.comments,updated_at:new Date().toISOString()});
+  if(el)el.textContent=error?('Save failed: '+error.message):'Saved · only you can see this';
+}
+
+/* ---------- list view ---------- */
+function filtered(){
+  let list=GAMES.slice();
+  if(FILTER.speed!=='all')list=list.filter(g=>g.speed===FILTER.speed);
+  if(FILTER.result!=='all')list=list.filter(g=>{
+    if(FILTER.result==='draw')return !g.winner&&g.status!=='started';
+    const who=FILTER.result==='a'?NAMES.a:NAMES.b;
+    return g.winner&&sideName(g,g.winner)===who;
+  });
+  if(FILTER.q){const q=FILTER.q.toLowerCase();
+    list=list.filter(g=>(g.op.name+' '+g.op.eco).toLowerCase().includes(q))}
+  list.sort((x,y)=>FILTER.sort==='new'?y.createdAt-x.createdAt:x.createdAt-y.createdAt);
+  return list;
+}
+function cardHtml(g){
+  const finalPly=g.G.M.length,flip=sideName(g,'white')!==NAMES.a;
+  const w=g.players.white,b=g.players.black;
+  const hasNote=USER&&NOTES[g.id]&&(NOTES[g.id].note||Object.keys(NOTES[g.id].comments||{}).length);
+  return `<a class="card" href="#/game/${esc(g.id)}">
+    <div class="bd">${boardHtml(g.G.P[finalPly].b,{flip,last:lastSq(g.G,finalPly)})}</div>
+    <div class="meta">
+      <div class="res">${g.res.score}<small>${esc(statusWord(g.status))}</small></div>
+      <div class="who"><i></i>${esc(sideName(g,'white'))} <span>${w.rating||''}</span><br><i class="b"></i>${esc(sideName(g,'black'))} <span>${b.rating||''}</span></div>
+      <div class="op">${g.op.eco?`<b>${esc(g.op.eco)}</b>`:''}${esc(g.op.name)}</div>
+      <div class="sub">${esc(cap(g.speed||''))} ${clockWord(g)} · ${g.rated?'Rated':'Casual'}${g.variant&&g.variant!=='standard'?' · '+esc(cap(g.variant)):''}<br>${Math.ceil(finalPly/2)} moves${hasNote?' · <span class="note">✎ note</span>':''}</div>
+    </div></a>`;
+}
+function listView(){
+  CUR=null;
+  if(LOADERR==='noacct'){
+    app.innerHTML=`<h1 class="title">K. Anderson <em>vs</em> R. Spencer</h1>
+    <div class="empty"><b>No Lichess accounts linked yet.</b><br>
+    I could not read the two accounts from e4e5.uk. Log in (the small square at the bottom), switch to edit mode, and enter the two Lichess usernames in Settings once.</div>`;
+    return;
+  }
+  if(LOADERR==='notfound'){
+    app.innerHTML=`<h1 class="title">K. Anderson <em>vs</em> R. Spencer</h1>
+    <div class="empty"><b>Lichess does not know one of those usernames.</b><br>Check them in Settings (log in, edit mode, bottom of the page).</div>`;
+    return;
+  }
+  const winsA=GAMES.filter(g=>g.winner&&sideName(g,g.winner)===NAMES.a).length;
+  const winsB=GAMES.filter(g=>g.winner&&sideName(g,g.winner)===NAMES.b).length;
+  const draws=GAMES.filter(g=>!g.winner&&g.status!=='started'&&g.status!=='created').length;
+  const speeds=[...new Set(GAMES.map(g=>g.speed).filter(Boolean))];
+  const list=filtered();
+  app.innerHTML=`
+  <h1 class="title">K. Anderson <em>vs</em> R. Spencer</h1>
+  <div class="stats">
+    <div><b>${GAMES.length}</b><span>Games</span></div>
+    <div><b>${winsA}</b><span>Anderson</span></div>
+    <div><b>${draws}</b><span>Draws</span></div>
+    <div><b>${winsB}</b><span>Spencer</span></div>
+  </div>
+  <div class="bar" id="filterBar">
+    <button class="btn${FILTER.speed==='all'?' on':''}" data-speed="all">All</button>
+    ${speeds.map(s=>`<button class="btn${FILTER.speed===s?' on':''}" data-speed="${esc(s)}">${esc(cap(s))}</button>`).join('')}
+    <span class="sep"></span>
+    <button class="btn${FILTER.result==='all'?' on':''}" data-result="all">Any result</button>
+    <button class="btn${FILTER.result==='a'?' on':''}" data-result="a">Anderson</button>
+    <button class="btn${FILTER.result==='draw'?' on':''}" data-result="draw">Draw</button>
+    <button class="btn${FILTER.result==='b'?' on':''}" data-result="b">Spencer</button>
+    <span class="sep"></span>
+    <input type="search" id="q" placeholder="Opening, ECO, date…" value="${esc(FILTER.q)}">
+  </div>
+  ${list.length?`<div class="grid">${list.slice(0,SHOWN).map(cardHtml).join('')}</div>
+  ${list.length>SHOWN?`<button class="btn more" id="moreBtn">Show more (${list.length-SHOWN} left)</button>`:''}`
+  :`<div class="empty"><b>No games match.</b><br>Loosen the filters a little.</div>`}`;
+  $('#filterBar').addEventListener('click',e=>{
+    const s=e.target.closest('[data-speed]'),r=e.target.closest('[data-result]');
+    if(s){FILTER.speed=s.dataset.speed;SHOWN=60;listView()}
+    else if(r){FILTER.result=r.dataset.result;SHOWN=60;listView()}
+  });
+  const q=$('#q');q.addEventListener('input',()=>{FILTER.q=q.value;SHOWN=60;
+    const pos=q.selectionStart;listView();const nq=$('#q');nq.focus();nq.setSelectionRange(pos,pos)});
+  const more=$('#moreBtn');if(more)more.onclick=()=>{SHOWN+=60;listView()};
+}
+
+/* ---------- game view ---------- */
+function moveLabel(ply){ /* ply is 1-based count of half-moves played */
+  return ply<1?'Start':(ply%2?((ply+1)/2)+'. ':(ply/2)+'… ')+CUR.g.G.M[ply-1];
+}
+function gameView(id){
+  const g=GAMES.find(x=>x.id===id);
+  if(!g){app.innerHTML=`<a class="back" href="#/">← All games</a><div class="empty" style="margin-top:20px"><b>That game is not in the collection.</b></div>`;return}
+  CUR={g,ply:g.G.M.length,flip:sideName(g,'white')!==NAMES.a,timer:null};
+  const note=NOTES[g.id]||{note:'',comments:{}};
+  app.innerHTML=`
+  <a class="back" href="#/">← All games</a>
+  <div class="ghead"><h1>${esc(sideName(g,'white'))} — ${esc(sideName(g,'black'))}</h1><span class="res">${g.res.score}</span></div>
+  <p class="gmeta"><span class="op">${g.op.eco?esc(g.op.eco)+' · ':''}${esc(g.op.name)}</span><br>
+  ${esc(cap(g.speed||''))} ${clockWord(g)} · ${g.rated?'Rated':'Casual'}${g.variant&&g.variant!=='standard'?' · '+esc(cap(g.variant)):''} · ${esc(statusWord(g.status))} · ${Math.ceil(g.G.M.length/2)} moves
+  ${demo?'':'· <a href="https://lichess.org/'+esc(g.id)+'" target="_blank" rel="noopener">Open on Lichess ↗</a>'}</p>
+  <div class="glay">
+    <div>
+      <div class="pbar" id="topBar"></div>
+      <div class="gboard" id="gboard"></div>
+      <div class="pbar" id="botBar"></div>
+      <div class="controls">
+        <button class="btn" data-go="start" aria-label="Start">«</button>
+        <button class="btn" data-go="-1" aria-label="Back">‹</button>
+        <button class="btn" data-go="play" id="playBtn">Play</button>
+        <button class="btn" data-go="1" aria-label="Forward">›</button>
+        <button class="btn" data-go="end" aria-label="End">»</button>
+        <button class="btn" data-go="flip">Flip</button>
+        <button class="btn" id="copyPgn">Copy PGN</button>
+        <span class="pos" id="posLbl"></span>
+      </div>
+      ${g.G.bad?`<p class="locked-note">The score stops parsing at “${esc(g.G.bad)}” — the board shows the last position I could read.</p>`:''}
+      <div class="panel" id="commentPanel"></div>
+    </div>
+    <div>
+      <div class="moves" id="moves"></div>
+      ${USER?`<div class="panel">
+        <h2>Note · only you</h2>
+        ${NOTES.__err?`<p class="locked-note">Notes table is not set up yet (${esc(NOTES.__err)}). Run <b>supabase.sql</b> from the repo once in the Supabase SQL editor.</p>`
+          :EM?`<textarea id="noteBox" placeholder="What happened in this game…">${esc(note.note)}</textarea><div class="saved" id="savedMsg"></div>`
+          :note.note?`<p class="note-ro">${esc(note.note)}</p>`
+          :`<p class="locked-note">No note yet.</p>`}
+      </div>`:''}
+      <div class="panel" id="commentListPanel" ${USER?'':'hidden'}><h2>Move comments</h2><ul class="clist" id="commentList"></ul></div>
+    </div>
+  </div>`;
+  document.querySelector('.controls').addEventListener('click',e=>{
+    const b=e.target.closest('[data-go]');if(!b)return;
+    const v=b.dataset.go;
+    if(v==='start')goPly(0);else if(v==='end')goPly(g.G.M.length);
+    else if(v==='flip'){CUR.flip=!CUR.flip;paintGame()}
+    else if(v==='play')togglePlay();
+    else goPly(CUR.ply+ +v);
+  });
+  $('#copyPgn').onclick=async()=>{
+    const head=`[White "${sideName(g,'white')}"]\n[Black "${sideName(g,'black')}"]\n[Result "${g.res.score.replace(/–/g,'-').replace(/½/g,'1/2')}"]\n[ECO "${g.op.eco}"]\n[Opening "${g.op.name}"]\n\n`;
+    try{await navigator.clipboard.writeText(head+g.pgn);$('#copyPgn').textContent='Copied'}
+    catch(e){$('#copyPgn').textContent='Copy failed'}
+    setTimeout(()=>{const b=$('#copyPgn');if(b)b.textContent='Copy PGN'},1600);
+  };
+  const nb=$('#noteBox');
+  if(nb){let t;nb.addEventListener('input',()=>{
+    if(!NOTES[g.id])NOTES[g.id]={note:'',comments:{}};
+    NOTES[g.id].note=nb.value;$('#savedMsg').textContent='…';
+    clearTimeout(t);t=setTimeout(()=>saveNote(g.id),700);
+  })}
+  paintGame();
+}
+function goPly(n){
+  if(!CUR)return;
+  CUR.ply=Math.max(0,Math.min(CUR.g.G.M.length,n));paintGame();
+}
+function togglePlay(){
+  if(!CUR)return;
+  if(CUR.timer){clearInterval(CUR.timer);CUR.timer=null;$('#playBtn').textContent='Play';return}
+  if(CUR.ply>=CUR.g.G.M.length)CUR.ply=0;
+  $('#playBtn').textContent='Pause';
+  CUR.timer=setInterval(()=>{
+    if(CUR.ply>=CUR.g.G.M.length){togglePlay();return}
+    goPly(CUR.ply+1);
+  },900);
+  paintGame();
+}
+function paintGame(){
+  const{g,ply,flip}=CUR;
+  $('#gboard').innerHTML=boardHtml(g.G.P[ply].b,{flip,coords:true,last:lastSq(g.G,ply)});
+  const top=flip?'white':'black',bot=flip?'black':'white';
+  const bar=c=>`<span><i class="${c==='black'?'b':''}"></i>${esc(sideName(g,c))}</span><span>${g.players[c].rating||''}</span>`;
+  $('#topBar').innerHTML=bar(top);$('#botBar').innerHTML=bar(bot);
+  $('#posLbl').textContent=moveLabel(ply)+' · '+ply+'/'+g.G.M.length;
+  const comments=(NOTES[g.id]||{}).comments||{};
+  let mh='';
+  for(let i=0;i<g.G.M.length;i+=2){
+    mh+=`<span class="pair"><span class="no">${i/2+1}.</span>`+
+      `<button data-ply="${i+1}" class="${ply===i+1?'on':''}${USER&&comments[i+1]?' has':''}">${esc(g.G.M[i])}</button>`+
+      (g.G.M[i+1]?`<button data-ply="${i+2}" class="${ply===i+2?'on':''}${USER&&comments[i+2]?' has':''}">${esc(g.G.M[i+1])}</button>`:'')+
+      '</span>';
+  }
+  mh+=` <b>${g.res.score}</b>`;
+  const mv=$('#moves');mv.innerHTML=mh;
+  mv.querySelectorAll('[data-ply]').forEach(b=>b.onclick=()=>goPly(+b.dataset.ply));
+  const on=mv.querySelector('button.on');if(on)on.scrollIntoView({block:'nearest'});
+  /* comment panel for current move */
+  const cp=$('#commentPanel');
+  cp.hidden=!USER;
+  if(!USER){cp.innerHTML=''}
+  else if(ply<1){cp.innerHTML=EM?`<h2>Move comments · only you</h2><p class="locked-note">Step to a move, then leave a short comment on it here.</p>`:'';cp.hidden=!EM}
+  else if(!EM){cp.innerHTML=comments[ply]?`<h2>${esc(moveLabel(ply))}</h2><p class="note-ro">${esc(comments[ply])}</p>`:'';cp.hidden=!comments[ply]}
+  else{
+    cp.innerHTML=`<h2>Comment on ${esc(moveLabel(ply))}</h2>
+      <input type="text" id="commentBox" maxlength="240" placeholder="A word or two…" value="${esc(comments[ply]||'')}">
+      <div class="saved" id="commentSaved">${comments[ply]?'Saved · only you can see this':''}</div>`;
+    const box=$('#commentBox');let t;
+    box.addEventListener('input',()=>{
+      if(!NOTES[g.id])NOTES[g.id]={note:'',comments:{}};
+      if(box.value.trim())NOTES[g.id].comments[ply]=box.value;else delete NOTES[g.id].comments[ply];
+      $('#commentSaved').textContent='…';
+      clearTimeout(t);t=setTimeout(async()=>{await saveNote(g.id);
+        const cs=$('#commentSaved');if(cs)cs.textContent=box.value.trim()?'Saved · only you can see this':'';
+        paintMovesOnly();},700);
+    });
+  }
+  paintCommentList();
+}
+function paintMovesOnly(){ /* refresh dots without stealing focus from the comment box */
+  const{g,ply}=CUR,comments=(NOTES[g.id]||{}).comments||{};
+  document.querySelectorAll('#moves [data-ply]').forEach(b=>{
+    b.classList.toggle('has',!!comments[b.dataset.ply]);
+  });
+  paintCommentList();
+}
+function paintCommentList(){
+  const ul=$('#commentList');if(!ul||!CUR)return;
+  const comments=(NOTES[CUR.g.id]||{}).comments||{};
+  const keys=Object.keys(comments).map(Number).sort((a,b)=>a-b);
+  ul.innerHTML=keys.length?keys.map(k=>{
+    const lbl=(k%2?((k+1)/2)+'. ':(k/2)+'… ')+CUR.g.G.M[k-1];
+    return `<li><button data-ply="${k}">${esc(lbl)}</button> <span>${esc(comments[k])}</span></li>`;
+  }).join(''):'<li><span>No move comments yet.</span></li>';
+  ul.querySelectorAll('[data-ply]').forEach(b=>b.onclick=()=>goPly(+b.dataset.ply));
+}
+document.addEventListener('keydown',e=>{
+  if(!CUR||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(e.key==='ArrowLeft')goPly(CUR.ply-1);
+  else if(e.key==='ArrowRight')goPly(CUR.ply+1);
+  else if(e.key==='Home')goPly(0);
+  else if(e.key==='End')goPly(CUR.g.G.M.length);
+});
+
+/* ---------- modal: login + accounts ---------- */
+const modal=$('#modal'),sheet=$('#sheet');
+function openSheet(html){sheet.innerHTML=html;modal.hidden=false;
+  const f=sheet.querySelector('input');if(f)f.focus();
+  sheet.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>modal.hidden=true);}
+modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.hidden=true});
+
+function loginSheet(){
+  openSheet(`<h3>ADMIN LOGIN</h3><p>Same account as e4e5.uk. Notes and move comments are stored privately and shown only to you.</p>
+  <form id="f"><label>Email</label><input type="email" name="email" required autocomplete="username">
+  <label>Password</label><input type="password" name="pw" required autocomplete="current-password">
+  <div class="err" id="err"></div>
+  <div class="acts"><button type="button" class="btn" data-x>Cancel</button><button class="btn pri">Login</button></div></form>`);
+  $('#f').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);
+    if(demo){USER={demo:true};modal.hidden=true;sync();route();return}
+    $('#err').textContent='Signing in…';
+    const{error}=await sb.auth.signInWithPassword({email:fd.get('email'),password:fd.get('pw')});
+    if(error)$('#err').textContent='Failed: '+error.message;else modal.hidden=true;};
+}
+function accountsSheet(){
+  openSheet(`<h3>Lichess accounts</h3><p>Only games between these two accounts are shown. Leave both blank to use the accounts linked on e4e5.uk.</p>
+  <form id="f"><label>K. Anderson</label><input name="a" value="${esc(ACCT?ACCT.a:'')}" placeholder="lichess username" autocomplete="off">
+  <label>R. Spencer</label><input name="b" value="${esc(ACCT?ACCT.b:'')}" placeholder="lichess username" autocomplete="off">
+  <div class="acts"><button type="button" class="btn" data-x>Cancel</button><button class="btn pri">Save &amp; reload</button></div></form>`);
+  $('#f').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);
+    const a=String(fd.get('a')).trim().replace(/^@/,''),b=String(fd.get('b')).trim().replace(/^@/,'');
+    if(a&&b)localStorage.setItem('pgn-acct',JSON.stringify({a,b}));else localStorage.removeItem('pgn-acct');
+    location.hash='#/';location.reload();};
+}
+/* hidden admin, like e4e5.uk: small square = login/logout,
+   checkmate/stalemate toggles edit mode, settings only in edit mode */
+function sync(){
+  $('#adm').classList.toggle('on',!!USER);
+  const m=$('#mode');m.hidden=!USER;m.textContent=EM?'stalemate':'checkmate';m.classList.toggle('on',!!USER&&EM);
+  $('#lkset').hidden=!(USER&&EM);
+}
+$('#lkset').onclick=accountsSheet;
+$('#mode').onclick=()=>{if(!USER)return;EM=!EM;sync();route()};
+$('#adm').onclick=async()=>{
+  if(USER){EM=false;if(demo){USER=null;sync();route()}else await sb.auth.signOut();return}
+  loginSheet();
+};
+const paintTheme=()=>{
+  const cur=document.documentElement.dataset.theme;
+  const dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  $('#themeBtn').dataset.s=dark?'dark':'light';
+  $('#themeBtn').title=dark?'Light mode':'Dark mode';
+};
+$('#themeBtn').onclick=()=>{
+  const cur=document.documentElement.dataset.theme;
+  const dark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme=dark?'light':'dark';
+  paintTheme();
+  try{sessionStorage.setItem('pgn-theme',document.documentElement.dataset.theme)}catch(e){}
+};
+try{const t=sessionStorage.getItem('pgn-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+paintTheme();
+
+/* ---------- routing + boot ---------- */
+function placeTheme(){
+  const btn=$('#themeBtn'),stats=$('#app .stats');
+  if(stats){btn.classList.add('on-box');stats.appendChild(btn)}
+  else{btn.classList.remove('on-box');document.querySelector('main').prepend(btn)}
+}
+function route(){
+  if(CUR&&CUR.timer)clearInterval(CUR.timer);
+  const m=/^#\/game\/([\w-]+)/.exec(location.hash);
+  if(m)gameView(m[1]);else listView();
+  placeTheme();
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+(async()=>{
+  try{
+    if(sb){const{data}=await sb.auth.getSession();USER=data.session?data.session.user:null;
+      sb.auth.onAuthStateChange(async(ev,s)=>{USER=s?s.user:null;
+        if(!USER)EM=false;sync();
+        await loadNotes();route();});}
+    sync();
+    await loadGames();
+    await loadNotes();
+    route();
+    /* new games appear on their own: re-check Lichess every minute
+       while the list is open, re-render only if something changed */
+    if(!demo)setInterval(async()=>{
+      if(/^#\/game\//.test(location.hash)||LOADERR)return;
+      const before=GAMES.length+'|'+(GAMES[0]&&GAMES[0].id)+'|'+(GAMES[0]&&GAMES[0].lastMoveAt);
+      try{await loadGames()}catch(e){return}
+      const after=GAMES.length+'|'+(GAMES[0]&&GAMES[0].id)+'|'+(GAMES[0]&&GAMES[0].lastMoveAt);
+      if(after!==before){await loadNotes();listView()}
+    },60000);
+  }catch(err){
+    app.innerHTML=`<div class="empty" style="margin-top:34px"><b>Could not load the games.</b><br>${esc(err.message||err)}<br><br><button class="btn" onclick="location.reload()">Try again</button></div>`;
+  }
+})();
+</script>
+</body>
+</html>
