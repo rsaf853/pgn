@@ -40,11 +40,12 @@ h1.title{font:800 clamp(30px,5.4vw,45px)/1.05 var(--sans);letter-spacing:-.06em;
 #admSlot{align-self:flex-end}
 #admSlot #adm{position:static}
 h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-spacing:-.02em}
-.stats{position:relative;display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--fg);margin:0 0 18px}
-.stats div{flex:1 1 120px;padding:12px 14px;border-right:1px solid var(--line)}
-.stats div:last-child{border-right:0}
-.stats b{display:block;font:800 24px/1.1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.stats span{font:700 9.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.stats{position:relative;display:flex;border:1px solid var(--fg);margin:0 0 18px}
+.stats .cell{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:7px;padding:11px 14px;border:0;border-right:1px solid var(--line);border-radius:0;background:none;color:var(--fg);text-align:left;cursor:pointer}
+.stats b{font:900 24px/1.1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.stats span{font:600 13px var(--sans);letter-spacing:-.03em;color:var(--mut)}
+.stats .cell.on{background:var(--fg);color:var(--bg)}.stats .cell.on span{color:var(--bg)}
+.stats select{border:0;border-radius:0;background:var(--bg);color:var(--fg);padding:0 10px;cursor:pointer;font:600 13px var(--sans);letter-spacing:-.03em}
 .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 20px}
 .bar .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
 .bar input[type="search"]{border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:13px;min-width:170px}
@@ -182,10 +183,10 @@ footer .sp{flex:1}
 @media(max-width:720px){
  main{padding:18px 18px 70px}
  h1.title{font-size:clamp(24px,7vw,34px);margin-bottom:26px}
- .stats div{flex:1 1 40%;padding:10px 12px}
- .stats div:nth-child(2){border-right:0}
- .stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+ .stats .cell{padding:9px 8px;gap:2px 5px}
  .stats b{font-size:20px}
+ .stats span{font-size:11px}
+ .stats select{padding:0 4px;font-size:11px}
  .bar{gap:5px}
  .titletools{padding-top:8px}.titletools{width:150px}
  .bar .count{margin-left:0}
@@ -223,6 +224,18 @@ footer .sp{flex:1}
 #intro.go .col{transform:translateY(101%)}
 #intro.go>:not(.col){opacity:0;transition:opacity .2s}
 @media (prefers-reduced-motion:reduce){#intro *{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important}}
+.say{font:600 28px/1.5 var(--sans);letter-spacing:-.04em;margin:0 0 22px}
+.say button{font:inherit;letter-spacing:inherit;color:inherit;background:none;display:inline-block;line-height:1;border:0;border-bottom:2px solid var(--fg);border-radius:0;padding:0;cursor:pointer}
+.say .roll{display:block;height:1.2em;overflow:hidden}
+.say .roll span{display:block;height:1.2em;line-height:1.2;text-shadow:0 1.2em currentColor;transition:transform .35s cubic-bezier(.7,0,.2,1)}
+.say{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:.25em;line-height:1.2}
+.say button:hover .roll span,.say button:focus-visible .roll span{transform:translateY(-1.2em)}
+@media(prefers-reduced-motion:reduce){.say .roll span{transition:none}}
+@media(max-width:720px){.say{font-size:22px}}
+main .pager{display:flex;justify-content:center;gap:28px;margin-top:28px}
+main .pager .arr{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--fg);font:400 24px/1 var(--sans);opacity:1;cursor:pointer}
+main .pager .arr:hover:not(:disabled){opacity:.5}
+main .pager .arr:disabled{opacity:.2;cursor:default}
 </style>
 <div id="intro"><div class="col" style="left:0.0%;--i:0"></div><div class="col" style="left:12.5%;--i:1"></div><div class="col" style="left:25.0%;--i:2"></div><div class="col" style="left:37.5%;--i:3"></div><div class="col" style="left:50.0%;--i:4"></div><div class="col" style="left:62.5%;--i:5"></div><div class="col" style="left:75.0%;--i:6"></div><div class="col" style="left:87.5%;--i:7"></div><canvas></canvas><b>1. d4 d5</b><span></span><button id="intro-next" aria-label="next move"><i style="--i:0">n</i><i style="--i:1">e</i><i style="--i:2">x</i><i style="--i:3">t</i><i class="sp" style="--i:4"></i><i style="--i:5">m</i><i style="--i:6">o</i><i style="--i:7">v</i><i style="--i:8">e</i><i class="sp" style="--i:9"></i><i style="--i:10">→</i></button></div>
 <script>(()=>{
@@ -273,8 +286,12 @@ const pr=(x,z,y=0)=>{const a=x*Math.cos(yaw)-z*Math.sin(yaw),d=x*Math.sin(yaw)+z
  return[cx+a*S*f,cy+(d*Math.sin(pitch)-y*Math.cos(pitch))*S*f,d,f]};
 function poly(p,f){g.beginPath();p.forEach(v=>g.lineTo(v[0],v[1]));g.closePath();g.fillStyle=f;g.fill();g.strokeStyle='#000';g.lineWidth=2.6;g.stroke()}
 function setup(){men=[];n=0;[[0,1,'rnbqkbnr'],[1,1,'pppppppp'],[6,0,'pppppppp'],[7,0,'rnbqkbnr']].forEach(([r,w,row])=>[...row].forEach((t,f)=>men.push({t,w,f,r,x:f,z:r})))}
-const M='d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 h7h6'.split(' '),N='d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 h6'.split(' ');
-function step(){if(n==M.length)return setup();const f=M[n].charCodeAt(0)-97,r=M[n][1]-1,m=men.find(p=>p.f==f&&p.r==r);m.f=M[n].charCodeAt(2)-97;m.r=M[n][3]-1;out.textContent=(n%2?'':n/2+1+'. ')+N[n];n++}
+// Queen’s Gambit Declined, Exchange Variation
+const M='d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c4d5 e6d5 c1g5 f8e7 e2e3 c7c6 f1d3 b8d7 d1c2 e8g8 g1f3 f8e8 e1g1 d7f8 a1b1 a7a5 a2a3 f8g6 b2b4 a5b4 a3b4'.split(' '),N='d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 c6 Bd3 Nbd7 Qc2 O-O Nf3 Re8 O-O Nf8 Rab1 a5 a3 Ng6 b4 axb4 axb4'.split(' ');
+function step(){if(n==M.length)return setup();const f=M[n].charCodeAt(0)-97,r=M[n][1]-1,m=men.find(p=>p.f==f&&p.r==r),tf=M[n].charCodeAt(2)-97,tr=M[n][3]-1;
+ men=men.filter(p=>p.f!=tf||p.r!=tr); // 잡힌 말
+ if(m.t=='k'&&Math.abs(tf-f)==2){const R=men.find(p=>p.r==r&&p.f==(tf>f?7:0));R.f=tf>f?5:3} // 캐슬링
+ m.f=tf;m.r=tr;out.textContent=(n%2?'...':n/2+1+'. ')+N[n];n++;if(n==10){seen=true;setTimeout(showNext,600)}}
 function draw(){
  if(!el.isConnected)return;
  const d=devicePixelRatio,W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);g.lineJoin='round';
@@ -307,7 +324,10 @@ c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)}
 c.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.008;pitch=Math.min(1.57,Math.max(.04,pitch+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY]};
 c.onpointerup=c.onpointercancel=()=>drag=null;
 // 게임 목록이 뜨면 호출됨
-window.introDone=()=>{btn.classList.add('on');out.style.opacity=0};
+// 목록이 준비되고 7수까지 보인 뒤에 next move 표시
+let ready=false,seen=false;
+const showNext=()=>{if(ready&&seen){btn.classList.add('on');out.style.opacity=0}};
+window.introDone=()=>{ready=true;showNext()};
 btn.onclick=()=>{el.classList.add('go');clearInterval(timer);setTimeout(()=>el.remove(),1200)};
 setup();const timer=setInterval(step,900);draw();
 })();</script>
@@ -575,31 +595,22 @@ function listView(){
   if(PAGE>pages)PAGE=pages;if(PAGE<1)PAGE=1;
   const pageList=list.slice((PAGE-1)*PER,PAGE*PER);
   const nums=[];for(let n=1;n<=pages;n++){if(n===1||n===pages||Math.abs(n-PAGE)<=1)nums.push(n);else if(nums[nums.length-1]!=='…')nums.push('…')}
-  const pager=pages>1?`<nav class="pager"><button class="arr" data-page="${PAGE-1}" ${PAGE===1?'disabled':''} aria-label="Previous page">←</button><span class="sq">${Array.from({length:pages},(_,i)=>`<button data-page="${i+1}" class="${i+1===PAGE?'on':''}" aria-label="Page ${i+1}"></button>`).join('')}</span><button class="arr" data-page="${PAGE+1}" ${PAGE===pages?'disabled':''} aria-label="Next page">→</button></nav>`:'';
+  const pager=pages>1?`<nav class="pager"><button class="arr" data-page="${PAGE-1}" ${PAGE===1?'disabled':''} aria-label="Previous page">←</button><button class="arr" data-page="${PAGE+1}" ${PAGE===pages?'disabled':''} aria-label="Next page">→</button></nav>`:'';
   app.innerHTML=`
   <div class="titlerow"><h1 class="title">Queen’s Gambit Declined</h1>
   <div class="titletools"><span id="themeSlot"></span>
   <input type="search" id="q" placeholder="Opening, ECO…" value="${esc(FILTER.q)}"><span id="admSlot"></span></div></div>
-  <div class="stats">
-    <div><b>${vis.length}</b><span>Games</span></div>
-    <div><b>${winsA}</b><span>Anderson</span></div>
-    <div><b>${draws}</b><span>Draws</span></div>
-    <div><b>${winsB}</b><span>Spencer</span></div>
-  </div>
-  <div class="bar" id="filterBar">
-    <button class="btn${FILTER.speed==='all'?' on':''}" data-speed="all">All</button>
-    ${speeds.map(s=>`<button class="btn${FILTER.speed===s?' on':''}" data-speed="${esc(s)}">${esc(cap(s))}</button>`).join('')}
-    <span class="sep"></span>
-    <button class="btn${FILTER.result==='all'?' on':''}" data-result="all">Any result</button>
-    <button class="btn${FILTER.result==='a'?' on':''}" data-result="a">Anderson</button>
-    <button class="btn${FILTER.result==='draw'?' on':''}" data-result="draw">Draw</button>
-    <button class="btn${FILTER.result==='b'?' on':''}" data-result="b">Spencer</button>
-  </div>
+  <div class="say" id="filterBar">${(()=>{
+    const sp=['all',...speeds],sv=vis.filter(g=>FILTER.speed==='all'||g.speed===FILTER.speed);
+    const win=n=>sv.filter(g=>g.winner&&sideName(g,g.winner)===n).length,dr=sv.filter(g=>!g.winner&&g.status!=='started'&&g.status!=='created').length;
+    const R={all:sv.length+' total',a:win(NAMES.a)+' Anderson wins',draw:dr+' draws',b:win(NAMES.b)+' Spencer wins'},K=Object.keys(R);
+    const ns=sp[(sp.indexOf(FILTER.speed)+1)%sp.length],nr=K[(K.indexOf(FILTER.result)+1)%K.length];
+    return `<button data-speed="${esc(ns)}" title="Change time control"><span class="roll"><span>${esc(FILTER.speed==='all'?'All':cap(FILTER.speed))}</span></span></button> games, <button data-result="${nr}" title="Change result"><span class="roll"><span>${R[FILTER.result]}</span></span></button>`})()}</div>
   ${list.length?`<div class="grid">${pageList.map(cardHtml).join('')}</div>${pager}`
   :`<div class="empty"><b>No games match.</b><br>Loosen the filters a little.</div>`}`;
   $('#filterBar').addEventListener('click',e=>{
-    const s=e.target.closest('[data-speed]'),r=e.target.closest('[data-result]');
-    if(s){FILTER.speed=s.dataset.speed;PAGE=1;ANIMATE=true;listView();placeTheme()}
+    const t=e.target.closest('[data-speed]'),r=e.target.closest('[data-result]');
+    if(t){FILTER.speed=t.dataset.speed;PAGE=1;ANIMATE=true;listView();placeTheme()}
     else if(r){FILTER.result=r.dataset.result;PAGE=1;ANIMATE=true;listView();placeTheme()}
   });
   const q=$('#q');q.addEventListener('input',()=>{FILTER.q=q.value;PAGE=1;ANIMATE=false;
