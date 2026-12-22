@@ -63,7 +63,10 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 .pager button.on{color:var(--fg);border-bottom-color:var(--fg)}
 .pager button:disabled{opacity:.25;pointer-events:none}
 .pager .arr{font-size:15px;letter-spacing:0;padding:4px 6px}
-.pager .dots{color:var(--mut);font-size:11px}
+.pager .sq{display:flex;gap:7px;align-items:center}
+.pager .sq button{width:7px;height:7px;padding:0;border:1px solid var(--mut);border-bottom:1px solid var(--mut)}
+.pager .sq button:hover{border-color:var(--fg)}
+.pager .sq button.on{background:var(--fg);border-color:var(--fg)}
 .landing{padding-top:12vh;text-align:left}
 .landing .title{margin-bottom:34px}
 .loadboard{display:grid;grid-template-columns:repeat(8,22px);grid-template-rows:repeat(8,22px);border:1.5px solid var(--fg);width:max-content}
@@ -467,7 +470,7 @@ function listView(){
   if(PAGE>pages)PAGE=pages;if(PAGE<1)PAGE=1;
   const pageList=list.slice((PAGE-1)*PER,PAGE*PER);
   const nums=[];for(let n=1;n<=pages;n++){if(n===1||n===pages||Math.abs(n-PAGE)<=1)nums.push(n);else if(nums[nums.length-1]!=='…')nums.push('…')}
-  const pager=pages>1?`<nav class="pager"><button class="arr" data-page="${PAGE-1}" ${PAGE===1?'disabled':''} aria-label="Previous page">←</button>${nums.map(n=>n==='…'?'<span class="dots">…</span>':`<button data-page="${n}" class="${n===PAGE?'on':''}">${n}</button>`).join('')}<button class="arr" data-page="${PAGE+1}" ${PAGE===pages?'disabled':''} aria-label="Next page">→</button></nav>`:'';
+  const pager=pages>1?`<nav class="pager"><button class="arr" data-page="${PAGE-1}" ${PAGE===1?'disabled':''} aria-label="Previous page">←</button><span class="sq">${Array.from({length:pages},(_,i)=>`<button data-page="${i+1}" class="${i+1===PAGE?'on':''}" aria-label="Page ${i+1}"></button>`).join('')}</span><button class="arr" data-page="${PAGE+1}" ${PAGE===pages?'disabled':''} aria-label="Next page">→</button></nav>`:'';
   app.innerHTML=`
   <div class="titlerow"><h1 class="title">Queen’s Gambit Declined</h1>
   <div class="titletools"><span id="themeSlot"></span>
