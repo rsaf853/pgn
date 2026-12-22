@@ -36,6 +36,8 @@ h1.title{font:800 clamp(30px,5.4vw,52px)/1.05 var(--sans);letter-spacing:-.055em
 .titletools input[type="search"]:focus{border-color:var(--fg);outline:0}
 #themeSlot{display:grid;place-items:center;align-self:flex-end}
 #themeSlot #themeBtn{position:static;width:38px;min-width:38px;justify-self:end}
+#admSlot{align-self:flex-end}
+#admSlot #adm{position:static}
 h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-spacing:-.02em}
 .stats{position:relative;display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--fg);margin:0 0 18px}
 .stats div{flex:1 1 120px;padding:12px 14px;border-right:1px solid var(--line)}
@@ -428,7 +430,7 @@ function listView(){
   app.innerHTML=`
   <div class="titlerow"><h1 class="title">Queen’s Gambit Declined</h1>
   <div class="titletools"><span id="themeSlot"></span>
-  <input type="search" id="q" placeholder="Opening, ECO…" value="${esc(FILTER.q)}"></div></div>
+  <input type="search" id="q" placeholder="Opening, ECO…" value="${esc(FILTER.q)}"><span id="admSlot"></span></div></div>
   <div class="stats">
     <div><b>${vis.length}</b><span>Games</span></div>
     <div><b>${winsA}</b><span>Anderson</span></div>
@@ -672,6 +674,14 @@ paintTheme();
 function rescueTheme(){
   const btn=$('#themeBtn');
   if(btn&&app.contains(btn))document.querySelector('main').prepend(btn);
+  const adm=$('#adm');
+  if(adm&&app.contains(adm))document.querySelector('footer').appendChild(adm);
+}
+function placeAdm(){
+  const btn=$('#adm'),slot=$('#admSlot');
+  if(!btn)return;
+  if(slot)slot.appendChild(btn);
+  else document.querySelector('footer').appendChild(btn);
 }
 function placeTheme(){
   const btn=$('#themeBtn'),slot=$('#themeSlot');
@@ -684,7 +694,7 @@ function route(){
   if(CUR&&CUR.timer)clearInterval(CUR.timer);
   const m=/^#\/game\/([\w-]+)/.exec(location.hash);
   if(m)gameView(m[1]);else listView();
-  placeTheme();
+  placeTheme();placeAdm();
   window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
