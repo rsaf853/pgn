@@ -792,18 +792,20 @@ function gameView(id){
   if(!g){app.innerHTML=`<button type="button" class="back" data-href="#/">← All games</button><div class="empty" style="margin-top:20px"><b>That game is not in the collection.</b></div>`;return}
   CUR={g,ply:g.G.M.length,flip:sideName(g,'white')!==NAMES.a,timer:null};
   const note=NOTES[g.id]||{note:'',comments:{}};
+  const [opName,...opRest]=String(g.op.name||'').split(': '),opVar=opRest.join(': ');
+  const player=c=>`<i class="${c==='black'?'b':''}"></i>${esc(sideName(g,c))} <span>${g.players[c].rating||''}</span>`;
   app.innerHTML=`
-  <div class="glay">
-    <div class="gside">
-  <h1 class="title">Queen’s Gambit<br>${gambitBtn('Declined','Accepted?','#/banners')}</h1>
-  <button type="button" class="back" data-href="#/">← All games</button>
-  <div class="ghead"><h1><span style="white-space:nowrap">${esc(sideName(g,'white'))} —</span> <span style="white-space:nowrap">${esc(sideName(g,'black'))}</span></h1><span class="res">${g.res.score}</span></div>
-  <p class="gmeta"><span class="op">${g.op.eco?esc(g.op.eco)+' · ':''}${esc(g.op.name)}</span><br>
-  ${esc(cap(g.speed||''))} ${clockWord(g)} · ${g.rated?'Rated':'Casual'}${g.variant&&g.variant!=='standard'?' · '+esc(cap(g.variant)):''} · ${esc(statusWord(g.status))} · ${Math.ceil(g.G.M.length/2)} moves
-  </p>
-
-      <div class="pz-h"><span>MOVES</span><span>GAME · ${esc(g.id)}</span></div>
-      <div class="pz-mv" id="moves"></div>
+  <div class="g3top"><button type="button" class="back" data-href="#/">← All games</button><span id="themeSlot"></span></div>
+  <div class="g3">
+    <div class="g3side">
+      <div class="g3head">
+        ${g.op.eco?`<span class="g3eco">${esc(g.op.eco)}</span>`:''}
+        <h1 class="g3opn">${opName.split(' ').map(w=>`<span>${esc(w)}</span>`).join(' ')}</h1>
+        ${opVar?`<span class="g3var">${esc(opVar)}</span>`:''}
+        <div class="g3vs"><div>${player('white')}<br>${player('black')}</div><b>${g.res.score}</b></div>
+        <p class="g3info">${esc(cap(g.speed||''))} ${clockWord(g)} · ${g.rated?'Rated':'Casual'}${g.variant&&g.variant!=='standard'?' · '+esc(cap(g.variant)):''} · ${esc(statusWord(g.status))} · ${Math.ceil(g.G.M.length/2)} moves</p>
+      </div>
+      <div class="g3note">
       ${USER?`<div class="panel">
         <h2>Note · only you</h2>
         ${NOTES.__err?`<p class="locked-note">Notes table is not set up yet (${esc(NOTES.__err)}). Run <b>supabase.sql</b> from the repo once in the Supabase SQL editor.</p>`
@@ -811,9 +813,9 @@ function gameView(id){
           :note.note?`<p class="note-ro">${esc(note.note)}</p>`
           :`<p class="locked-note">No note yet.</p>`}
       </div>`:''}
-      <div class="panel" id="commentListPanel" ${USER?'':'hidden'}><h2>Move comments</h2><ul class="clist" id="commentList"></ul></div>
+</div>
     </div>
-    <div class="gmain">
+    <div class="g3mid">
       <div class="pbar" id="topBar"></div>
       <div class="gboard" id="gboard"></div>
       <div class="pbar" id="botBar"></div>
@@ -828,7 +830,12 @@ function gameView(id){
         <span class="pos" id="posLbl"></span>
       </div>
       ${g.G.bad?`<p class="locked-note">The score stops parsing at “${esc(g.G.bad)}” — the board shows the last position I could read.</p>`:''}
+    </div>
+    <div class="g3moves">
+      <div class="pz-h"><span>MOVES</span><span>GAME · ${esc(g.id)}</span></div>
+      <div class="pz-mv" id="moves"></div>
       <div class="panel" id="commentPanel"></div>
+      <div class="panel" id="commentListPanel" ${USER?'':'hidden'}><h2>Move comments</h2><ul class="clist" id="commentList"></ul></div>
     </div>
   </div>`;
   document.querySelector('.controls').addEventListener('click',e=>{
@@ -886,7 +893,8 @@ function paintGame(){
   mh+=`<div class="mr"><span class="n"></span><span class="m"><b>${g.res.score}</b></span><span class="m"></span></div>`;
   const mv=$('#moves');mv.innerHTML=mh;
   mv.querySelectorAll('[data-ply]').forEach(b=>b.onclick=()=>goPly(+b.dataset.ply));
-  const on=mv.querySelector('button.cur');if(on)on.scrollIntoView({block:'nearest'});
+  const on=mv.querySelector('button.cur');
+  if(on){const r=on.getBoundingClientRect().top-mv.getBoundingClientRect().top;if(r<0||r>mv.clientHeight-on.offsetHeight)mv.scrollTop+=r-mv.clientHeight/2}
   /* comment panel for current move */
   const cp=$('#commentPanel');
   cp.hidden=!USER;
@@ -1155,6 +1163,50 @@ main h1.title{margin-top:0}
 }
 html{scrollbar-gutter:stable}
 @media(max-width:900px){body{justify-content:flex-start}}
+</style>
+<style>
+/* 기보 페이지 3칸형: 오프닝 | 판 | 수순 */
+.g3top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+main .g3top .back{margin:0}
+main .g3top #themeSlot #themeBtn{position:static;width:38px;min-width:38px;height:24px}
+.g3{--bs:max(320px,min(100vh - 270px,100vw - 640px));display:grid;grid-template-columns:minmax(210px,1fr) var(--bs) minmax(220px,270px);gap:30px}
+@supports(height:100dvh){.g3{--bs:max(320px,min(100dvh - 270px,100vw - 640px))}}
+.g3side{container-type:inline-size;min-width:0;display:flex;flex-direction:column}
+.g3eco{display:inline-block;font:800 11px var(--sans);letter-spacing:.08em;border:1.5px solid var(--fg);padding:2px 6px;margin-bottom:12px}
+main .g3opn{margin:0;font:800 clamp(30px,17cqw,52px)/1.04 var(--sans);letter-spacing:-.06em;overflow-wrap:break-word}
+.g3opn span{display:block}
+.g3var{display:block;font:italic 500 22px/1.2 var(--serif);margin-top:8px}
+.g3vs{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1.5px solid var(--fg);border-bottom:1px solid var(--line);padding:10px 0;margin:18px 0 6px;font:600 14px/1.7 var(--sans)}
+.g3vs i{display:inline-block;width:9px;height:9px;border:1px solid var(--fg);margin-right:7px}
+.g3vs i.b{background:var(--fg)}
+.g3vs span{color:var(--mut);font-weight:500}
+.g3vs b{font:800 24px/1 var(--sans);white-space:nowrap}
+.g3info{margin:0 0 6px;font:600 10.5px/1.7 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.g3mid{min-width:0}.g3mid .gboard,.g3mid .cbd{width:100%}
+.g3mid .controls{margin-top:8px;column-gap:14px;row-gap:4px}
+/* 오른쪽 칸 높이는 판 칸을 따라감 */
+.g3moves{contain:size;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.g3moves .pz-mv{flex:1 1 0;min-height:200px;max-height:none}
+.g3moves .panel{flex:none;margin-top:10px;padding:9px 11px}
+.g3moves .clist{max-height:110px;overflow:auto}
+.g3 .panel h2{font-size:9px;margin-bottom:6px}
+.g3 .panel textarea,.g3 .panel input,.g3 .note-ro,.g3 .locked-note,.g3 .clist{font-size:12.5px}
+.g3 .mr{grid-template-columns:28px 1fr 1fr;height:30px}
+.g3 .mr .n{font-size:10.5px;padding:0}
+.g3 .mr .m{font-size:13.5px;line-height:28px;padding:0 8px;min-height:0;white-space:nowrap}
+@media(min-width:901px){
+ body>main:has(.g3){max-width:calc(max(320px,min(100vh - 270px,100vw - 640px)) + 702px);padding:34px 36px 38px}
+ @supports(height:100dvh){body>main:has(.g3){max-width:calc(max(320px,min(100dvh - 270px,100vw - 640px)) + 702px)}}
+ body>main:has(.g3) #app{height:auto}
+}
+@media(max-width:900px){
+ .g3{display:flex;flex-direction:column;gap:14px}
+ .g3side{display:contents}
+ .g3head{order:0}.g3mid{order:1}.g3moves{order:2;contain:none;overflow:visible}.g3note{order:3}
+ main .g3opn{font-size:clamp(28px,9vw,44px)}
+ .g3opn span{display:inline}
+ .g3moves .pz-mv{flex:none;height:300px}
+}
 </style>
 </body>
 </html>
