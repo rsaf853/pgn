@@ -24,7 +24,7 @@ a{color:inherit;text-underline-offset:3px}
 button,input,textarea,select{font:inherit;letter-spacing:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
-main{position:relative;max-width:1260px;margin:0 auto;padding:24px 36px 70px}
+main{position:relative;max-width:1270px;margin:0 auto;padding:24px 36px 70px}
 .btn{border:1px solid var(--line);padding:6px 11px;font:700 10.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;background:var(--bg)}
 .btn:hover{border-color:var(--fg)}
 .btn.pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -215,6 +215,20 @@ main .say button,main .say .find input{display:inline-block;vertical-align:top;h
 .chk{width:12px;height:12px;border:1.5px solid currentColor;background:linear-gradient(135deg,currentColor 50%,transparent 50%);transition:transform .35s}
 #themeBtn[data-s="dark"] .chk{transform:rotate(180deg)}
 </style>
+<style>
+/* 관리자 버튼: 화면 맨 아래 왼쪽 고정 */
+main>footer{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;justify-content:flex-start;padding:0;margin:0;border:0}
+main>footer .sp{display:none}
+body>main{padding-bottom:52px}
+/* 인트로 글자: 네 방향 같은 여백 */
+#intro{--in:clamp(22px,3.5vw,44px)}
+body #intro>b{left:var(--in);top:var(--in);font-size:clamp(40px,5vw,56px);line-height:1}
+body #intro>span{right:var(--in);bottom:var(--in);font-size:clamp(26px,3vw,34px);line-height:1.1}
+body #intro>#intro-next{right:calc(var(--in) - 6px);bottom:var(--in);font-size:clamp(26px,3vw,34px)}
+/* 사이트 제목 키우기 */
+main h1.title{font-size:clamp(34px,6vw,50px)}
+@media(max-width:720px){main h1.title{font-size:clamp(28px,8vw,40px)}}
+</style>
 </head>
 <body>
 <style>
@@ -249,6 +263,7 @@ main .pager .arr:disabled{opacity:.2;cursor:default}
 </style>
 <div id="intro"><div class="col" style="left:0.0%;--i:0"></div><div class="col" style="left:12.5%;--i:1"></div><div class="col" style="left:25.0%;--i:2"></div><div class="col" style="left:37.5%;--i:3"></div><div class="col" style="left:50.0%;--i:4"></div><div class="col" style="left:62.5%;--i:5"></div><div class="col" style="left:75.0%;--i:6"></div><div class="col" style="left:87.5%;--i:7"></div><canvas></canvas><b>1. d4 d5</b><span></span><button id="intro-next" aria-label="next move"><i style="--i:0">n</i><i style="--i:1">e</i><i style="--i:2">x</i><i style="--i:3">t</i><i class="sp" style="--i:4"></i><i style="--i:5">m</i><i style="--i:6">o</i><i style="--i:7">v</i><i style="--i:8">e</i><i class="sp" style="--i:9"></i><i style="--i:10">→</i></button></div>
 <script>(()=>{
+try{if(sessionStorage.getItem('pgn-intro')){document.getElementById('intro').remove();return}}catch(e){}
 
 // 말 디자인: 스톤턴
 const TAU=Math.PI*2,SEG=20;
@@ -305,7 +320,7 @@ function step(){if(n==M.length)return setup();const f=M[n].charCodeAt(0)-97,r=M[
 function draw(){
  if(!el.isConnected)return;
  const d=devicePixelRatio,W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);g.lineJoin='round';
- S=Math.min(W/13,H/11.5);cx=W/2;cy=H/2+S*.4;if(!drag)yaw+=.0025;
+ S=Math.min(W/13,H/13);cx=W/2;cy=H/2+S*.1;if(!drag)yaw+=.0025;
  const E=4.25,q=[[-E,-E],[E,-E],[E,E],[-E,E]];
  q.forEach((a,i)=>{const b=q[(i+1)%4];if(pr((a[0]+b[0])/2,(a[1]+b[1])/2)[2]>E*E/(CAM*Math.cos(pitch)))poly([pr(...a),pr(...b),pr(...b,-.45),pr(...a,-.45)],'#000')});
  poly(q.map(a=>pr(...a)),'#fff');
@@ -338,7 +353,7 @@ c.onpointerup=c.onpointercancel=()=>drag=null;
 let ready=false,seen=false;
 const showNext=()=>{if(ready&&seen){btn.classList.add('on');out.style.opacity=0}};
 window.introDone=()=>{ready=true;showNext()};
-btn.onclick=()=>{el.classList.add('go');clearInterval(timer);setTimeout(()=>el.remove(),1200)};
+btn.onclick=()=>{el.classList.add('go');try{sessionStorage.setItem('pgn-intro','1')}catch(e){}clearInterval(timer);setTimeout(()=>el.remove(),1200)};
 setup();const timer=setInterval(step,780);draw();
 })();</script>
 <style>main .pager{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:28px;font:600 18px/1.2 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
