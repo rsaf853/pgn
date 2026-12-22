@@ -771,16 +771,16 @@ async function bannerView(){
   if(location.hash!=='#/banners')return;
   rescueTheme();
   const cpBtn=(v,l)=>`<button type="button" class="bk-copy" data-copy="${esc(v)}" aria-label="${l} copy">copy</button>`;
-  const line=(v,l)=>v?`<div class="bk-line"><span>${esc(v)}</span>${cpBtn(v,l)}</div>`:'';
+  const line=(v,l,join)=>v?`<div class="bk-line${join?' join':''}"><span>${esc(v)}</span>${cpBtn(v,l)}</div>`:'';
   const myLink=mine.url?prettyUrl(mine.url):'';
-  const myBox=mine.src||mine.title||mine.sub||mine.url?`<div class="bk-mine">${mine.src?`<img src="${esc(mine.src)}" alt="">`:''}${mine.title?`<div class="bk-ink">${esc(mine.title)}</div>`:''}${line(mine.sub,'subtitle')}${line(mine.src,'image')}${line(myLink,'link')}</div>`:'';
+  const myBox=mine.src||mine.title||mine.sub||mine.url?`<div class="bk-mine">${mine.src?`<img src="${esc(mine.src)}" alt="">`:''}${mine.title?`<div class="bk-ink">${esc(mine.title)}</div>`:''}${line(mine.sub,'subtitle')}${line(mine.src,'image')}${line(mine.src2,'image 2',mine.src)}${line(myLink,'link')}</div>`:'';
   const card=(r,n)=>{const link=prettyUrl(r.link_url).replace(/^https?:\/\//,''),name=r.name||link;
     return `<div class="bk-card"><a href="${esc(r.link_url||'#')}" target="_blank" rel="noopener"><div class="bk-name"><i class="${n%2?'b':''}"></i><b>${esc(name)}</b></div><div class="bk-url">${esc(link)}</div><div class="bk-pic"><img src="${esc(r.image_url)}" alt=""><span><em>${esc(r.sub||link)}</em></span></div></a>${EM?`<div class="bk-adm"><button type="button" class="bedit" data-id="${esc(r.id)}">edit</button><button type="button" class="bedit" data-del="${esc(r.id)}">remove</button></div>`:''}</div>`};
   app.innerHTML=`
   <div class="titlerow"><h1 class="title">Queen’s Gambit<br>${gambitBtn('Accepted','Declined?','#/')}</h1>
   <div class="titletools"><span id="themeSlot"></span><span id="admSlot"></span>${EM?`<button type="button" class="btn" id="bfopen">+ 배너 등록</button>`:''}</div></div>
   <div class="blay">
-    <aside class="bmine">${myBox}${EM?`<div class="bform" style="margin-top:20px"><b>내 배너 수정</b><label>TITLE</label><input id="bmt" value="${esc(mine.title||'')}"><label>SUBTITLE</label><input id="bmsub" value="${esc(mine.sub||'')}"><label>IMAGE</label><input id="bmi" value="${esc(mine.src||'')}"><label>LINK</label><input id="bml" value="${esc(mine.url||'')}"><button type="button" class="btn pri" id="bmsave" style="margin-top:16px">SAVE</button><p class="st" id="bmst"></p></div>`:''}</aside>
+    <aside class="bmine">${myBox}${EM?`<div class="bform" style="margin-top:20px"><b>내 배너 수정</b><label>TITLE</label><input id="bmt" value="${esc(mine.title||'')}"><label>SUBTITLE</label><input id="bmsub" value="${esc(mine.sub||'')}"><label>IMAGE</label><input id="bmi" value="${esc(mine.src||'')}"><label>IMAGE 2</label><input id="bmi2" value="${esc(mine.src2||'')}"><label>LINK</label><input id="bml" value="${esc(mine.url||'')}"><button type="button" class="btn pri" id="bmsave" style="margin-top:16px">SAVE</button><p class="st" id="bmst"></p></div>`:''}</aside>
     <section>${rows.length?`<div class="bk-grid">${rows.map(card).join('')}</div>`:'<p style="color:var(--mut)">아직 등록된 배너가 없어요.</p>'}
     ${EM?`<div class="bform" id="bfadd" hidden><b>배너 등록</b><label>① IMAGE</label><input id="bfi" placeholder="Image URL"><label>② LINK</label><input id="bfl" placeholder="https://…"><label>③ NAME · EMPTY = DOMAIN</label><input id="bfn"><label>④ SUBTITLE · OPTIONAL</label><input id="bfs"><button type="button" class="btn pri" id="bfsave" style="margin-top:16px">SAVE</button><p class="st" id="bfst"></p></div>`:''}
     </section></div>`;
@@ -788,7 +788,7 @@ async function bannerView(){
   app.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{b.textContent=await copyText(b.dataset.copy)?'copied':'failed';setTimeout(()=>b.textContent='copy',1200)});
   const val=id=>document.getElementById(id).value.trim();
   const ms=document.getElementById('bmsave');
-  if(ms)ms.onclick=()=>{const m={title:val('bmt'),sub:val('bmsub'),src:val('bmi'),url:val('bml')};banSave(v=>v.mine=m)};
+  if(ms)ms.onclick=()=>{const m={title:val('bmt'),sub:val('bmsub'),src:val('bmi'),src2:val('bmi2'),url:val('bml')};banSave(v=>v.mine=m)};
   let editId=null;
   const op=document.getElementById('bfopen');
   if(op)op.onclick=()=>{editId=null;['bfi','bfl','bfn','bfs'].forEach(id=>document.getElementById(id).value='');
@@ -1249,7 +1249,7 @@ main .g3opn{margin:0;font:800 clamp(30px,17cqw,52px)/1.04 var(--sans);letter-spa
 main .bmine .bk-mine img{border:0}
 .bk-ink{background:var(--fg);color:var(--bg);padding:8px 12px;font-weight:800;font-size:14px;overflow-wrap:anywhere}
 .bk-line{display:flex;align-items:center;gap:10px;min-height:30px;padding:3px 12px;border-top:1px solid var(--fg);font-size:13px;line-height:1.4}
-.bk-line:first-child{border-top:0}
+.bk-line:first-child,.bk-line.join{border-top:0}
 .bk-line span{flex:1;min-width:0;overflow-wrap:anywhere}
 .bk-copy{font-size:12px;font-weight:600;text-decoration:underline}
 .bk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--fg);border-left:1px solid var(--fg)}
