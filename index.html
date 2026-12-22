@@ -31,7 +31,7 @@ main{position:relative;max-width:1370px;margin:0 auto;padding:24px 36px 70px}
 h1.title{font:800 clamp(30px,5.4vw,52px)/1.05 var(--sans);letter-spacing:-.055em;margin:10px 0 22px}
 .titlerow{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:22px}
 .titlerow h1.title{margin-bottom:0}
-.titletools{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-top:14px;flex:none;width:200px}
+.titletools{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-top:14px;flex:none;width:200px;margin-right:72px}
 .titletools input[type="search"]{border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:13px;width:100%}
 .titletools input[type="search"]:focus{border-color:var(--fg);outline:0}
 #themeSlot{display:grid;place-items:center;align-self:flex-end}
@@ -129,7 +129,7 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 .sheet .err{color:var(--fg);font-weight:600;font-size:13px;min-height:1.3em;margin-top:10px}
 footer{margin-top:56px;padding-top:14px;color:var(--mut);font-size:12px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
 footer .sp{flex:1}
-#adm{position:fixed;right:14px;bottom:14px;z-index:50;height:26px;display:flex;align-items:center;gap:6px;padding:0 2px;background:var(--bg);font:600 11px var(--sans);letter-spacing:.04em;color:var(--mut)}
+#adm{position:fixed;right:18px;top:14px;z-index:50;height:26px;display:flex;align-items:center;gap:6px;padding:0 2px;background:var(--bg);font:600 11px var(--sans);letter-spacing:.04em;color:var(--mut)}
 #adm i{width:12px;height:12px;border:1.5px solid var(--fg);display:block;background:var(--bg)}
 #adm:not(.on){opacity:1;transition:opacity .2s}
 #adm:not(.on):hover,#adm:not(.on):focus-visible{opacity:1}
@@ -679,10 +679,8 @@ function rescueTheme(){
   if(adm&&app.contains(adm))document.querySelector('footer').appendChild(adm);
 }
 function placeAdm(){
-  const btn=$('#adm'),slot=$('#admSlot');
-  if(!btn)return;
-  if(slot)slot.appendChild(btn);
-  else document.querySelector('footer').appendChild(btn);
+  const btn=$('#adm');
+  if(btn)document.querySelector('footer').appendChild(btn);
 }
 function placeTheme(){
   const btn=$('#themeBtn'),slot=$('#themeSlot');
