@@ -29,6 +29,13 @@ main{position:relative;max-width:1370px;margin:0 auto;padding:24px 36px 70px}
 .btn.pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .btn.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 h1.title{font:800 clamp(30px,5.4vw,52px)/1.05 var(--sans);letter-spacing:-.055em;margin:10px 0 22px}
+.titlerow{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.titlerow h1.title{margin-bottom:22px}
+.titletools{display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding-top:14px;flex:none}
+.titletools input[type="search"]{border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:13px;width:200px}
+.titletools input[type="search"]:focus{border-color:var(--fg);outline:0}
+#themeSlot{display:grid;place-items:center}
+#themeSlot #themeBtn{position:static}
 h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-spacing:-.02em}
 .stats{position:relative;display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--fg);margin:0 0 18px}
 .stats div{flex:1 1 120px;padding:12px 14px;border-right:1px solid var(--line)}
@@ -148,7 +155,7 @@ footer .sp{flex:1}
  .stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}
  .stats b{font-size:20px}
  .bar{gap:5px}
- .bar input[type="search"]{flex:1 1 140px;min-width:0}
+ .titletools{padding-top:8px}.titletools input[type="search"]{width:150px}
  .bar .count{margin-left:0}
  .card{grid-template-columns:minmax(0,52%) minmax(0,48%)}
  .card .meta{padding:10px 11px;gap:4px}
@@ -419,7 +426,9 @@ function listView(){
   const speeds=[...new Set(GAMES.map(g=>g.speed).filter(Boolean))];
   const list=filtered();
   app.innerHTML=`
-  <h1 class="title">Queen’s <em>Gambit</em> Declined</h1>
+  <div class="titlerow"><h1 class="title">Queen’s <em>Gambit</em> Declined</h1>
+  <div class="titletools"><span id="themeSlot"></span>
+  <input type="search" id="q" placeholder="Opening, ECO…" value="${esc(FILTER.q)}"></div></div>
   <div class="stats">
     <div><b>${vis.length}</b><span>Games</span></div>
     <div><b>${winsA}</b><span>Anderson</span></div>
@@ -434,8 +443,6 @@ function listView(){
     <button class="btn${FILTER.result==='a'?' on':''}" data-result="a">Anderson</button>
     <button class="btn${FILTER.result==='draw'?' on':''}" data-result="draw">Draw</button>
     <button class="btn${FILTER.result==='b'?' on':''}" data-result="b">Spencer</button>
-    <span class="sep"></span>
-    <input type="search" id="q" placeholder="Opening, ECO, date…" value="${esc(FILTER.q)}">
   </div>
   ${list.length?`<div class="grid">${list.slice(0,SHOWN).map(cardHtml).join('')}</div>
   ${list.length>SHOWN?`<button class="btn more" id="moreBtn">Show more (${list.length-SHOWN} left)</button>`:''}`
@@ -667,10 +674,11 @@ function rescueTheme(){
   if(btn&&app.contains(btn))document.querySelector('main').prepend(btn);
 }
 function placeTheme(){
-  const btn=$('#themeBtn'),stats=$('#app .stats');
+  const btn=$('#themeBtn'),slot=$('#themeSlot');
   if(!btn)return;
-  if(stats){btn.classList.add('on-box');stats.appendChild(btn)}
-  else{btn.classList.remove('on-box');document.querySelector('main').prepend(btn)}
+  btn.classList.remove('on-box');
+  if(slot)slot.appendChild(btn);
+  else document.querySelector('main').prepend(btn);
 }
 function route(){
   if(CUR&&CUR.timer)clearInterval(CUR.timer);
