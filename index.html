@@ -473,7 +473,7 @@ function boardHtml(b,opt){
   const lm=new Set(opt.last||[]);
   return '<div class="cbd">'+idx.map((i,k)=>{
     const r=i>>3,f=i&7,c=b[i],dr=k>>3,dc=k&7;
-    return `<div class="sq${(r+f)%2?' d':''}${lm.has(i)?' lm':''}">`+
+    return `<div class="sq${(r+f)%2?' d':''}${lm.has(i)?(c==='.'?' lm from':' lm to'):''}">`+
       (opt.coords&&dc===0?`<span class="co r">${8-r}</span>`:'')+
       (opt.coords&&dr===7?`<span class="co f">${FL[f]}</span>`:'')+
       (c==='.'?'':`<svg class="bnpc ${c===c.toUpperCase()?'w':'k'}" viewBox="0 0 40 40" aria-hidden="true"><use href="#bn${c.toUpperCase()}"/></svg>`)+
@@ -1385,5 +1385,9 @@ if(CUR&&document.getElementById('gboard'))paintGame();
 })();</script>
 <style>/* 배너 페이지에서만 라이트/다크 토글 숨김 */
 main:has(.blay) #themeBtn,main:has(.blay) #themeSlot{display:none!important}</style>
+<style>/* 마지막 수: 출발 칸은 빗금, 도착 칸은 테두리 */
+.gboard .cbd .sq.lm.from::before{opacity:.4;background:repeating-linear-gradient(135deg,transparent 0 7.5%,var(--fg) 7.5% 10%)}
+.gboard .cbd .sq.lm.to::before{opacity:1;background:none;border:2.5px solid var(--fg);box-sizing:border-box}
+</style>
 </body>
 </html>
