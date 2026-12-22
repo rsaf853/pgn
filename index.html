@@ -662,12 +662,6 @@ document.fonts&&document.fonts.ready.then(relock);
 function listView(){
   rescueTheme();
   CUR=null;
-  if(LOADERR==='noacct'){
-    app.innerHTML=`<h1 class="title">Queen’s Gambit Declined</h1>
-    <div class="empty"><b>No Lichess accounts linked yet.</b><br>
-    I could not read the two accounts from e4e5.uk. Log in (the small square at the bottom), switch to edit mode, and enter the two Lichess usernames in Settings once.</div>`;
-    return;
-  }
   if(LOADERR==='notfound'){
     app.innerHTML=`<h1 class="title">Queen’s Gambit Declined</h1>
     <div class="empty"><b>Lichess does not know one of those usernames.</b><br>Check them in Settings (log in, edit mode, bottom of the page).</div>`;
@@ -753,6 +747,20 @@ async function banSave(change){
   if(error||!data||!data.length){alert('저장 실패: '+(error?error.message:'d4d5_banners 행이 없거나 권한이 없어요. SQL을 먼저 실행해 주세요.'));return}
   bannerView();
 }
+/* 배너 이미지 업로드: Supabase Storage 'banners' 버킷 */
+async function banUpload(f){
+  const file=f.files[0];if(!file||!sb)return;
+  const input=document.getElementById(f.dataset.for),text=f.parentNode.firstChild;
+  if(file.size>5*1024*1024){alert('5MB 이하 이미지만 올릴 수 있어요.');f.value='';return}
+  text.textContent='올리는 중…';
+  const path=Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+({'image/png':'png','image/gif':'gif','image/webp':'webp'}[file.type]||'jpg');
+  const{error}=await sb.storage.from('banners').upload(path,file,{contentType:file.type,cacheControl:'31536000'});
+  f.value='';
+  if(error){text.textContent='파일에서 올리기';alert('업로드 실패: '+error.message);return}
+  input.value=sb.storage.from('banners').getPublicUrl(path).data.publicUrl;
+  input.dispatchEvent(new Event('input'));
+  text.textContent='올렸어요 · SAVE를 눌러주세요';
+}
 async function copyText(t){
   try{await navigator.clipboard.writeText(t);return true}catch(e){}
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';
@@ -805,19 +813,21 @@ async function bannerView(){
   const myLink=mine.url?prettyUrl(mine.url):'';
   const myBox=mine.src||mine.title||mine.sub||mine.url?`<div class="bk-mine">${mine.src?`<img src="${esc(mine.src)}" alt="" ${fitCss(mine)}>`:''}${mine.title?`<div class="bk-ink">${esc(mine.title)}</div>`:''}${mine.sub?`<div class="bk-line"><span>${esc(mine.sub)}</span></div>`:''}${line(mine.src,'image')}${line(mine.src2,'image 2',mine.src)}${line(myLink,'link')}</div>`:'';
   const card=(r,n)=>{const link=prettyUrl(r.link_url).replace(/^https?:\/\//,''),name=r.name||link;
-    return `<div class="bk-card"><a href="${esc(r.link_url||'#')}" target="_blank" rel="noopener"><div class="bk-name"><i class="${n%2?'b':''}"></i><b>${esc(name)}</b></div><div class="bk-url">${esc(r.sub||link)}</div><div class="bk-pic"><img src="${esc(r.image_url)}" alt="" ${fitCss(r)}><span><em>${esc(link)}</em></span></div></a>${EM?`<div class="bk-adm"><button type="button" class="bedit" data-id="${esc(r.id)}">edit</button><button type="button" class="bedit" data-del="${esc(r.id)}">remove</button></div>`:''}</div>`};
+    return `<div class="bk-card"><a href="${esc(r.link_url||'#')}" target="_blank" rel="noopener"><div class="bk-name"><i class="${n%2?'b':''}"></i><b>${esc(name)}</b></div><div class="bk-url">${esc(r.sub||link)}</div><div class="bk-pic"><img src="${esc(r.image_url)}" alt="" ${fitCss(r)}><span><em>${esc(link)}</em></span></div></a>${EM?`<div class="bk-adm"><button type="button" class="bedit" data-mid="${esc(r.id)}" data-mv="-1"${n?'':' disabled'}>← 앞으로</button><button type="button" class="bedit" data-mid="${esc(r.id)}" data-mv="1"${n<rows.length-1?'':' disabled'}>뒤로 →</button><button type="button" class="bedit" data-id="${esc(r.id)}">edit</button><button type="button" class="bedit" data-del="${esc(r.id)}">remove</button></div>`:''}</div>`};
   app.innerHTML=`
   <div class="titlerow"><h1 class="title">Queen’s Gambit<br>${gambitBtn('Accepted','Declined?','#/')}</h1>
   <div class="titletools"><span id="themeSlot"></span><span id="admSlot"></span>${EM?`<button type="button" class="btn" id="bfopen">+ 배너 등록</button>`:''}</div></div>
   <div class="blay">
-    <aside class="bmine">${myBox}${EM?`<div class="bform" style="margin-top:20px"><b>내 배너 수정</b><label>TITLE</label><input id="bmt" value="${esc(mine.title||'')}"><label>SUBTITLE</label><input id="bmsub" value="${esc(mine.sub||'')}"><label>IMAGE</label><input id="bmi" value="${esc(mine.src||'')}">${adjHtml('bm')}<label>IMAGE 2</label><input id="bmi2" value="${esc(mine.src2||'')}"><label>LINK</label><input id="bml" value="${esc(mine.url||'')}"><button type="button" class="btn pri" id="bmsave" style="margin-top:16px">SAVE</button><p class="st" id="bmst"></p></div>`:''}</aside>
+    <aside class="bmine">${myBox}${EM?`<div class="bform" style="margin-top:20px"><b>내 배너 수정</b><label>TITLE</label><input id="bmt" value="${esc(mine.title||'')}"><label>SUBTITLE</label><input id="bmsub" value="${esc(mine.sub||'')}"><label>IMAGE</label><input id="bmi" value="${esc(mine.src||'')}"><label class="bup">파일에서 올리기<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-for="bmi" hidden></label>${adjHtml('bm')}<label>IMAGE 2</label><input id="bmi2" value="${esc(mine.src2||'')}"><label class="bup">파일에서 올리기<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-for="bmi2" hidden></label><label>LINK</label><input id="bml" value="${esc(mine.url||'')}"><button type="button" class="btn pri" id="bmsave" style="margin-top:16px">SAVE</button><p class="st" id="bmst"></p></div>`:''}</aside>
     <section>${rows.length?`<div class="bk-grid">${rows.map(card).join('')}</div>`:'<p style="color:var(--mut)">아직 등록된 배너가 없어요.</p>'}
-    ${EM?`<div class="bform" id="bfadd" hidden><b>배너 등록</b><label>① IMAGE</label><input id="bfi" placeholder="Image URL">${adjHtml('bf')}<label>② LINK</label><input id="bfl" placeholder="https://…"><label>③ NAME · EMPTY = DOMAIN</label><input id="bfn"><label>④ SUBTITLE · OPTIONAL</label><input id="bfs"><button type="button" class="btn pri" id="bfsave" style="margin-top:16px">SAVE</button><p class="st" id="bfst"></p></div>`:''}
+    ${EM?`<div class="bform" id="bfadd" hidden><b>배너 등록</b><label>① IMAGE</label><input id="bfi" placeholder="Image URL"><label class="bup">파일에서 올리기<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-for="bfi" hidden></label>${adjHtml('bf')}<label>② LINK</label><input id="bfl" placeholder="https://…"><label>③ NAME · EMPTY = DOMAIN</label><input id="bfn"><label>④ SUBTITLE · OPTIONAL</label><input id="bfs"><button type="button" class="btn pri" id="bfsave" style="margin-top:16px">SAVE</button><p class="st" id="bfst"></p></div>`:''}
     </section></div>`;
   placeTheme();setupGambit();
   app.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{b.textContent=await copyText(b.dataset.copy)?'copied':'failed';setTimeout(()=>b.textContent='copy',1200)});
   const val=id=>document.getElementById(id).value.trim();
   setAdj('bm','bmi',mine);setAdj('bf','bfi',{});
+  app.querySelectorAll('input[data-for]').forEach(f=>f.onchange=()=>banUpload(f));
+  app.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>banSave(v=>{const i=v.list.findIndex(x=>String(x.id)===b.dataset.mid),j=i+Number(b.dataset.mv);if(i<0||j<0||j>=v.list.length)return;[v.list[i],v.list[j]]=[v.list[j],v.list[i]]}));
   const ms=document.getElementById('bmsave');
   if(ms)ms.onclick=()=>{const m={title:val('bmt'),sub:val('bmsub'),src:val('bmi'),src2:val('bmi2'),url:val('bml'),...getAdj('bm')};banSave(v=>v.mine=m)};
   let editId=null;
@@ -1389,5 +1399,6 @@ main:has(.blay) #themeBtn,main:has(.blay) #themeSlot{display:none!important}</st
 .gboard .cbd .sq.lm.from::before{opacity:.4;background:repeating-linear-gradient(135deg,transparent 0 7.5%,var(--fg) 7.5% 10%)}
 .gboard .cbd .sq.lm.to::before{opacity:1;background:none;border:2.5px solid var(--fg);box-sizing:border-box}
 </style>
+<style>main .bform label.bup{display:inline-block;margin:8px 0 0;padding:5px 12px;border:1px solid var(--fg);color:var(--fg);cursor:pointer}main .bk-adm{flex-wrap:wrap}main .bk-adm button:disabled{opacity:.25;cursor:default}</style>
 </body>
 </html>
