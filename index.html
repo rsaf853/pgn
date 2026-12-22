@@ -213,11 +213,14 @@ main .say button,main .say .find input{display:inline-block;vertical-align:top;h
 .say .find input::-webkit-search-cancel-button{display:none}
 
 .chk{width:12px;height:12px;border:1.5px solid currentColor;background:linear-gradient(135deg,currentColor 50%,transparent 50%);transition:transform .35s}
+.controls .btn{height:30px;display:inline-flex;align-items:center;justify-content:center}
+.controls .btn[aria-label]{width:30px;padding:0}
+.controls .ico{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
 #themeBtn[data-s="dark"] .chk{transform:rotate(180deg)}
 </style>
 <style>
 /* 관리자 버튼: 화면 맨 아래 왼쪽 고정 */
-main>footer{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;justify-content:flex-start;padding:0;margin:0;border:0}
+main>footer{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;justify-content:flex-end;padding:0;margin:0;border:0}
 main>footer .sp{display:none}
 body>main{padding-bottom:52px}
 /* 인트로 글자: 네 방향 같은 여백 */
@@ -368,7 +371,7 @@ main .sayrow #themeBtn{position:static;width:38px;min-width:38px;height:24px}</s
 <style>body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}main{width:100%;margin:0 auto;padding-top:24px;padding-bottom:24px;flex:none}</style>
 <style>@media(min-width:1081px){main .grid{grid-template-rows:repeat(2,1fr)}}@media(min-width:641px) and (max-width:1080px){main .grid{grid-template-rows:repeat(3,1fr)}}</style>
 <main>
-<button id="themeBtn" type="button" aria-label="Toggle theme"><span class="tsw"><i></i></span></button>
+<button id="themeBtn" type="button" aria-label="Toggle theme"><span class="tsw"><i></i></span><svg class="tsv" viewBox="0 0 38 20" aria-hidden="true"><rect class="bx" x=".75" y=".75" width="36.5" height="18.5"/><rect class="kn" x="3.5" y="3.5" width="13" height="13"/></svg></button>
 <div id="app"><div class="landing"><h1 class="title">Queen’s Gambit Declined</h1><div class="loadboard"><i class="" style="animation-delay:0.00s"></i><i class="d" style="animation-delay:0.03s"></i><i class="" style="animation-delay:0.06s"></i><i class="d" style="animation-delay:0.09s"></i><i class="" style="animation-delay:0.12s"></i><i class="d" style="animation-delay:0.15s"></i><i class="" style="animation-delay:0.18s"></i><i class="d" style="animation-delay:0.21s"></i><i class="d" style="animation-delay:0.24s"></i><i class="" style="animation-delay:0.27s"></i><i class="d" style="animation-delay:0.30s"></i><i class="" style="animation-delay:0.33s"></i><i class="d" style="animation-delay:0.36s"></i><i class="" style="animation-delay:0.39s"></i><i class="d" style="animation-delay:0.42s"></i><i class="" style="animation-delay:0.45s"></i><i class="" style="animation-delay:0.48s"></i><i class="d" style="animation-delay:0.51s"></i><i class="" style="animation-delay:0.54s"></i><i class="d" style="animation-delay:0.57s"></i><i class="" style="animation-delay:0.60s"></i><i class="d" style="animation-delay:0.63s"></i><i class="" style="animation-delay:0.66s"></i><i class="d" style="animation-delay:0.69s"></i><i class="d" style="animation-delay:0.72s"></i><i class="" style="animation-delay:0.75s"></i><i class="d" style="animation-delay:0.78s"></i><i class="" style="animation-delay:0.81s"></i><i class="d" style="animation-delay:0.84s"></i><i class="" style="animation-delay:0.87s"></i><i class="d" style="animation-delay:0.90s"></i><i class="" style="animation-delay:0.93s"></i><i class="" style="animation-delay:0.96s"></i><i class="d" style="animation-delay:0.99s"></i><i class="" style="animation-delay:1.02s"></i><i class="d" style="animation-delay:1.05s"></i><i class="" style="animation-delay:1.08s"></i><i class="d" style="animation-delay:1.11s"></i><i class="" style="animation-delay:1.14s"></i><i class="d" style="animation-delay:1.17s"></i><i class="d" style="animation-delay:1.20s"></i><i class="" style="animation-delay:1.23s"></i><i class="d" style="animation-delay:1.26s"></i><i class="" style="animation-delay:1.29s"></i><i class="d" style="animation-delay:1.32s"></i><i class="" style="animation-delay:1.35s"></i><i class="d" style="animation-delay:1.38s"></i><i class="" style="animation-delay:1.41s"></i><i class="" style="animation-delay:1.44s"></i><i class="d" style="animation-delay:1.47s"></i><i class="" style="animation-delay:1.50s"></i><i class="d" style="animation-delay:1.53s"></i><i class="" style="animation-delay:1.56s"></i><i class="d" style="animation-delay:1.59s"></i><i class="" style="animation-delay:1.62s"></i><i class="d" style="animation-delay:1.65s"></i><i class="d" style="animation-delay:1.68s"></i><i class="" style="animation-delay:1.71s"></i><i class="d" style="animation-delay:1.74s"></i><i class="" style="animation-delay:1.77s"></i><i class="d" style="animation-delay:1.80s"></i><i class="" style="animation-delay:1.83s"></i><i class="d" style="animation-delay:1.86s"></i><i class="" style="animation-delay:1.89s"></i></div></div></div>
 <footer>
   <span class="sp"></span>
@@ -689,11 +692,11 @@ function gameView(id){
       <div class="gboard" id="gboard"></div>
       <div class="pbar" id="botBar"></div>
       <div class="controls">
-        <button class="btn" data-go="start" aria-label="Start">«</button>
-        <button class="btn" data-go="-1" aria-label="Back">‹</button>
+        <button class="btn" data-go="start" aria-label="Start"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2L2 6l4 4M10 2L6 6l4 4"/></svg></button>
+        <button class="btn" data-go="-1" aria-label="Back"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M8 2L4 6l4 4"/></svg></button>
         <button class="btn" data-go="play" id="playBtn">Play</button>
-        <button class="btn" data-go="1" aria-label="Forward">›</button>
-        <button class="btn" data-go="end" aria-label="End">»</button>
+        <button class="btn" data-go="1" aria-label="Forward"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4"/></svg></button>
+        <button class="btn" data-go="end" aria-label="End"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l4 4-4 4M6 2l4 4-4 4"/></svg></button>
         <button class="btn" data-go="flip">Flip</button>
         <button class="btn" id="copyPgn">Copy PGN</button>
         <span class="pos" id="posLbl"></span>
@@ -933,5 +936,15 @@ addEventListener('hashchange',route);
   }
 })();
 </script>
+<style>
+main .tsw{display:none}
+main>#themeBtn{display:none}
+main .sayrow #themeSlot{position:relative;top:3px}
+main .tsv{display:block;width:38px;height:20px;overflow:visible}
+.tsv .bx{fill:none;stroke:currentColor;stroke-width:1.5}
+.tsv .kn{fill:currentColor;transition:transform .35s cubic-bezier(.6,0,.2,1)}
+#themeBtn[data-s="dark"] .tsv .kn{transform:translateX(18px)}
+#themeBtn:hover .bx{fill:var(--hl)}
+</style>
 </body>
 </html>
