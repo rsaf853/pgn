@@ -31,11 +31,11 @@ main{position:relative;max-width:1370px;margin:0 auto;padding:24px 36px 70px}
 h1.title{font:800 clamp(30px,5.4vw,52px)/1.05 var(--sans);letter-spacing:-.055em;margin:10px 0 22px}
 .titlerow{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:22px}
 .titlerow h1.title{margin-bottom:0}
-.titletools{display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding-top:14px;flex:none}
-.titletools input[type="search"]{border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:13px;width:200px}
+.titletools{display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding-top:14px;flex:none;width:200px}
+.titletools input[type="search"]{border:1px solid var(--line);background:var(--bg);padding:6px 10px;font-size:13px;width:100%}
 .titletools input[type="search"]:focus{border-color:var(--fg);outline:0}
-#themeSlot{display:grid;place-items:center}
-#themeSlot #themeBtn{position:static}
+#themeSlot{display:grid;place-items:center;align-self:flex-end}
+#themeSlot #themeBtn{position:static;width:38px;min-width:38px;justify-self:end}
 h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-spacing:-.02em}
 .stats{position:relative;display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--fg);margin:0 0 18px}
 .stats div{flex:1 1 120px;padding:12px 14px;border-right:1px solid var(--line)}
@@ -155,7 +155,7 @@ footer .sp{flex:1}
  .stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}
  .stats b{font-size:20px}
  .bar{gap:5px}
- .titletools{padding-top:8px}.titletools input[type="search"]{width:150px}
+ .titletools{padding-top:8px}.titletools{width:150px}
  .bar .count{margin-left:0}
  .card{grid-template-columns:minmax(0,52%) minmax(0,48%)}
  .card .meta{padding:10px 11px;gap:4px}
