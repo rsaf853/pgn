@@ -735,6 +735,30 @@ async function copyText(t){
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';
   document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok;
 }
+/* 한글 주소: xn-- 와 %XX 를 다시 한글로 (보여줄 때만) */
+function puny(s){
+  const out=[],cut=s.lastIndexOf('-');let n=128,i=0,bias=72,p=cut>0?cut+1:0;
+  for(let j=0;j<cut;j++)out.push(s.charCodeAt(j));
+  while(p<s.length){
+    const old=i;let w=1;
+    for(let k=36;;k+=36){
+      const c=s.charCodeAt(p++),d=c>=48&&c<=57?c-22:(c|32)-97;
+      if(!(d>=0&&d<36))throw 0;
+      i+=d*w;const t=k<=bias?1:k>=bias+26?26:k-bias;
+      if(d<t)break;w*=36-t;
+    }
+    const len=out.length+1;let delta=Math.floor((i-old)/(old?2:700));delta+=Math.floor(delta/len);
+    let k=0;while(delta>455){delta=Math.floor(delta/35);k+=36}
+    bias=k+Math.floor(36*delta/(delta+38));
+    n+=Math.floor(i/len);i%=len;out.splice(i++,0,n);
+  }
+  return String.fromCodePoint(...out);
+}
+function prettyUrl(u){
+  let t=String(u||'').replace(/xn--([a-z0-9-]+)/gi,(m,x)=>{try{return puny(x.toLowerCase())}catch(e){return m}});
+  try{t=decodeURI(t)}catch(e){}
+  return t;
+}
 async function bannerView(){
   rescueTheme();CUR=null;app.style.minHeight='';
   if(!app.querySelector('.blay')){
@@ -743,15 +767,19 @@ async function bannerView(){
   const store=await banLoad(),mine=store.mine||{},rows=store.list||[];
   if(location.hash!=='#/banners')return;
   rescueTheme();
-  const cp=(k,v,sub)=>`<div class="bcp"><b>${k}</b><span>${esc(v||'—')}</span>${v?` <button type="button" class="bcopy" data-copy="${esc(v)}" >copy</button>`:''}${sub?`<br><span style="color:var(--mut)">${esc(sub)}</span>`:''}</div>`;
+  const cpBtn=(v,l)=>`<button type="button" class="bk-copy" data-copy="${esc(v)}" aria-label="${l} copy">copy</button>`;
+  const line=(v,l)=>v?`<div class="bk-line"><span>${esc(v)}</span>${cpBtn(v,l)}</div>`:'';
+  const myLink=mine.url?prettyUrl(mine.url):'';
+  const myBox=mine.src||mine.title||mine.sub||mine.url?`<div class="bk-mine">${mine.src?`<img src="${esc(mine.src)}" alt="">`:''}${mine.title?`<div class="bk-ink">${esc(mine.title)}</div>`:''}${line(mine.sub,'subtitle')}${line(mine.src,'image')}${line(myLink,'link')}</div>`:'';
+  const card=(r,n)=>{const link=prettyUrl(r.link_url).replace(/^https?:\/\//,''),name=r.name||link;
+    return `<div class="bk-card"><a href="${esc(r.link_url||'#')}" target="_blank" rel="noopener"><div class="bk-name"><i class="${n%2?'b':''}"></i><b>${esc(name)}</b></div><div class="bk-sub">${r.sub?esc(r.sub):'&nbsp;'}</div><div class="bk-pic"><img src="${esc(r.image_url)}" alt=""><span>${esc(link)}</span></div></a>${EM?`<div class="bk-adm"><button type="button" class="bedit" data-id="${esc(r.id)}">edit</button><button type="button" class="bedit" data-del="${esc(r.id)}">remove</button></div>`:''}</div>`};
   app.innerHTML=`
   <div class="titlerow"><h1 class="title">Queen’s Gambit<br>${gambitBtn('Accepted','Declined?','#/')}</h1>
-  <div class="titletools"><span id="admSlot"></span></div></div>
-  <div class="sayrow"><div class="say">&nbsp;</div><span id="themeSlot"></span></div>
+  <div class="titletools"><span id="themeSlot"></span><span id="admSlot"></span>${EM?`<button type="button" class="btn" id="bfopen">+ 배너 등록</button>`:''}</div></div>
   <div class="blay">
-    <aside class="bmine">${mine.src?`<img src="${esc(mine.src)}" alt="">`:''}${cp('TITLE',mine.title,mine.sub)}${cp('IMAGE',mine.src)}${cp('LINK',mine.url)}${EM?`<div class="bform" style="margin-top:20px"><b>내 배너 수정</b><label>TITLE</label><input id="bmt" value="${esc(mine.title||'')}"><label>SUBTITLE</label><input id="bmsub" value="${esc(mine.sub||'')}"><label>IMAGE</label><input id="bmi" value="${esc(mine.src||'')}"><label>LINK</label><input id="bml" value="${esc(mine.url||'')}"><button type="button" class="btn pri" id="bmsave" style="margin-top:16px">SAVE</button><p class="st" id="bmst"></p></div>`:''}</aside>
-    <section><div class="bgrid">${rows.map(r=>`<div class="bcard"><a href="${esc(r.link_url||'#')}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><img src="${esc(r.image_url)}" alt=""><div class="nm">${esc(r.name||r.link_url)}</div><div class="lk">${esc((r.link_url||'').replace(/^https?:\/\//,''))}</div></a>${EM?`<div style="display:flex;gap:14px;margin-top:6px"><button type="button" class="bedit" data-id="${r.id}">edit</button><button type="button" class="bedit" data-del="${r.id}">remove</button></div>`:''}</div>`).join('')||'<p style="color:var(--mut)">아직 등록된 배너가 없어요.</p>'}</div>
-    ${EM?`<div class="bform"><b>배너 등록</b><label>① IMAGE</label><input id="bfi" placeholder="Image URL"><label>② LINK</label><input id="bfl" placeholder="https://…"><label>③ NAME · EMPTY = DOMAIN</label><input id="bfn"><button type="button" class="btn pri" id="bfsave" style="margin-top:16px">SAVE</button><p class="st" id="bfst"></p></div>`:''}
+    <aside class="bmine">${myBox}${EM?`<div class="bform" style="margin-top:20px"><b>내 배너 수정</b><label>TITLE</label><input id="bmt" value="${esc(mine.title||'')}"><label>SUBTITLE</label><input id="bmsub" value="${esc(mine.sub||'')}"><label>IMAGE</label><input id="bmi" value="${esc(mine.src||'')}"><label>LINK</label><input id="bml" value="${esc(mine.url||'')}"><button type="button" class="btn pri" id="bmsave" style="margin-top:16px">SAVE</button><p class="st" id="bmst"></p></div>`:''}</aside>
+    <section>${rows.length?`<div class="bk-grid">${rows.map(card).join('')}</div>`:'<p style="color:var(--mut)">아직 등록된 배너가 없어요.</p>'}
+    ${EM?`<div class="bform" id="bfadd" hidden><b>배너 등록</b><label>① IMAGE</label><input id="bfi" placeholder="Image URL"><label>② LINK</label><input id="bfl" placeholder="https://…"><label>③ NAME · EMPTY = DOMAIN</label><input id="bfn"><label>④ SUBTITLE · OPTIONAL</label><input id="bfs"><button type="button" class="btn pri" id="bfsave" style="margin-top:16px">SAVE</button><p class="st" id="bfst"></p></div>`:''}
     </section></div>`;
   placeTheme();setupGambit();
   app.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{b.textContent=await copyText(b.dataset.copy)?'copied':'failed';setTimeout(()=>b.textContent='copy',1200)});
@@ -759,10 +787,13 @@ async function bannerView(){
   const ms=document.getElementById('bmsave');
   if(ms)ms.onclick=()=>{const m={title:val('bmt'),sub:val('bmsub'),src:val('bmi'),url:val('bml')};banSave(v=>v.mine=m)};
   let editId=null;
-  app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>String(x.id)===b.dataset.id);if(!r)return;editId=String(r.id);document.getElementById('bfi').value=r.image_url;document.getElementById('bfl').value=r.link_url||'';document.getElementById('bfn').value=r.name||'';document.getElementById('bfsave').textContent='UPDATE';document.getElementById('bfi').scrollIntoView({behavior:'smooth',block:'center'})});
+  const op=document.getElementById('bfopen');
+  if(op)op.onclick=()=>{editId=null;['bfi','bfl','bfn','bfs'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('bfsave').textContent='SAVE';const box=document.getElementById('bfadd');box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'center'})};
+  app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>String(x.id)===b.dataset.id);if(!r)return;editId=String(r.id);document.getElementById('bfi').value=r.image_url;document.getElementById('bfl').value=r.link_url||'';document.getElementById('bfn').value=r.name||'';document.getElementById('bfs').value=r.sub||'';document.getElementById('bfadd').hidden=false;document.getElementById('bfsave').textContent='UPDATE';document.getElementById('bfi').scrollIntoView({behavior:'smooth',block:'center'})});
   app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('삭제할까요?'))banSave(v=>v.list=v.list.filter(x=>String(x.id)!==b.dataset.del))});
   const sv=document.getElementById('bfsave');
-  if(sv)sv.onclick=()=>{const n={image_url:val('bfi'),link_url:val('bfl'),name:val('bfn')};
+  if(sv)sv.onclick=()=>{const n={image_url:val('bfi'),link_url:val('bfl'),name:val('bfn'),sub:val('bfs')};
     if(!n.image_url){document.getElementById('bfst').textContent='이미지 주소를 넣어주세요.';return}
     banSave(v=>{const r=v.list.find(x=>String(x.id)===editId);if(r)Object.assign(r,n);else v.list.push({id:String(Date.now()),...n})})};
 }
@@ -1207,6 +1238,33 @@ main .g3opn{margin:0;font:800 clamp(30px,17cqw,52px)/1.04 var(--sans);letter-spa
  .g3opn span{display:inline}
  .g3moves .pz-mv{flex:none;height:300px}
 }
+</style>
+<style>
+/* 배너 페이지: 격자판 */
+.bk-mine{border:1px solid var(--fg)}
+.bk-mine img,.bk-pic img{width:100%;aspect-ratio:10/3;object-fit:cover;display:block}
+main .bmine .bk-mine img{border:0}
+.bk-ink{background:var(--fg);color:var(--bg);padding:8px 12px;font-weight:800;font-size:14px;overflow-wrap:anywhere}
+.bk-line{display:flex;align-items:center;gap:10px;min-height:30px;padding:3px 12px;border-top:1px solid var(--fg);font-size:13px;line-height:1.4}
+.bk-line:first-child{border-top:0}
+.bk-line span{flex:1;min-width:0;overflow-wrap:anywhere}
+.bk-copy{font-size:12px;font-weight:600;text-decoration:underline}
+.bk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--fg);border-left:1px solid var(--fg)}
+.bk-card{border-right:1px solid var(--fg);border-bottom:1px solid var(--fg);padding:10px;min-width:0}
+.bk-card>a{display:block;text-decoration:none;color:inherit}
+.bk-name{display:flex;align-items:center;gap:8px;font-size:13px}
+.bk-name i{width:10px;height:10px;flex:none;border:1px solid var(--fg)}
+.bk-name i.b{background:var(--fg)}
+.bk-name b,.bk-sub{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-sub{font-size:12px;line-height:18px;color:var(--mut);padding:2px 0 8px 18px}
+.bk-pic{position:relative}
+.bk-pic img{transition:filter .2s}
+.bk-pic span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 8px;background:rgba(0,0,0,.6);color:#fff;font-size:18px;font-weight:800;line-height:1.25;text-align:center;overflow-wrap:anywhere;opacity:0;transition:opacity .2s}
+@media(hover:hover){.bk-card>a:hover img{filter:grayscale(1)}.bk-card>a:hover .bk-pic span{opacity:1}}
+.bk-card>a:focus-visible img{filter:grayscale(1)}.bk-card>a:focus-visible .bk-pic span{opacity:1}
+.bk-adm{display:flex;gap:14px;margin-top:6px;font-size:12px}
+@media(max-width:900px){.bk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.bk-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </body>
 </html>
