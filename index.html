@@ -699,28 +699,49 @@ function setupGambit(){
     b.style.setProperty('--w2',b.querySelector('.g-next').offsetWidth/fs+'em');
   };
   fit();document.fonts&&document.fonts.ready.then(fit);
-  /* 누르고 넘어온 직후엔 마우스가 제목 위에 있어도 바로 뒤집히지 않게 */
-  if(CLICKED){CLICKED=false;b.classList.add('wait');
-    b.addEventListener('pointerleave',()=>b.classList.remove('wait'),{once:true});
-    setTimeout(()=>{if(!b.matches(':hover'))b.classList.remove('wait')},60);}
+  /* 누르고 넘어온 직후엔 화면이 다시 그려져도 뒤집히지 않게, 마우스가 벗어날 때까지 유지 */
+  if(CLICKED)b.classList.add('wait');
 }
+document.addEventListener('pointermove',e=>{
+  if(!CLICKED||e.target.closest('.gambit'))return;
+  CLICKED=false;const b=app.querySelector('.gambit');if(b)b.classList.remove('wait');
+});
 app.addEventListener('click',e=>{
   const b=e.target.closest('.gambit');if(!b)return;
-  b.classList.remove('wait');
-  const go=()=>{CLICKED=true;location.hash=b.dataset.to};
-  if(matchMedia('(hover: hover)').matches)go();
-  else{b.classList.add('on');setTimeout(go,420)} /* 터치: 글자 내려오는 걸 보여주고 이동 */
+  if(matchMedia('(hover: hover)').matches){CLICKED=true;location.hash=b.dataset.to;return}
+  /* 터치: 글자 내려오는 걸 보여주고 이동 */
+  b.classList.remove('wait');b.classList.add('on');
+  setTimeout(()=>{CLICKED=true;location.hash=b.dataset.to},420);
 });
 
 /* ---------- banner list (예시 배너) ---------- */
 const BANNERS=[['Queen’s Gambit','d4 d5 c4','K'],['King’s Gambit','e4 e5 f4','N'],['Sicilian','e4 c5','Q'],
   ['French Defence','e4 e6','B'],['Ruy Lopez','Bb5','R'],['Italian Game','Bc4','P'],
   ['London System','d4 Bf4','B'],['Caro-Kann','e4 c6','N'],['English','c4','R']];
+const BAN_KEY='d4d5_banners'; // 이 사이트 전용 (e4e5와 분리)
+async function banLoad(){
+  if(!sb)return{};
+  const{data}=await sb.from('settings').select('value').eq('key',BAN_KEY).maybeSingle();
+  return(data&&data.value)||{};
+}
+async function banSave(change){
+  const v=await banLoad();v.list=v.list||[];change(v);
+  const{data,error}=await sb.from('settings').update({value:v}).eq('key',BAN_KEY).select();
+  if(error||!data||!data.length){alert('저장 실패: '+(error?error.message:'d4d5_banners 행이 없거나 권한이 없어요. SQL을 먼저 실행해 주세요.'));return}
+  bannerView();
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';
+  document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok;
+}
 async function bannerView(){
   rescueTheme();CUR=null;app.style.minHeight='';
-  let mine={},rows=[];
-  if(sb){try{const{data}=await sb.from('settings').select('value').eq('key','home').single();mine=(data&&data.value&&data.value.ban&&data.value.ban.mine)||{}}catch(e){}
-    try{const{data}=await sb.from('banners').select('*').order('sort').order('created_at');rows=data||[]}catch(e){}}
+  if(!app.querySelector('.blay')){
+    app.innerHTML=`<div class="titlerow"><h1 class="title">Queen’s Gambit<br>${gambitBtn('Accepted','Declined?','#/')}</h1></div><p style="color:var(--mut)">불러오는 중…</p>`;
+    setupGambit();}
+  const store=await banLoad(),mine=store.mine||{},rows=store.list||[];
+  if(location.hash!=='#/banners')return;
   rescueTheme();
   const cp=(k,v,sub)=>`<div class="bcp"><b>${k}</b><span>${esc(v||'—')}</span>${v?` <button type="button" class="bcopy" data-copy="${esc(v)}" >copy</button>`:''}${sub?`<br><span style="color:var(--mut)">${esc(sub)}</span>`:''}</div>`;
   app.innerHTML=`
@@ -733,16 +754,17 @@ async function bannerView(){
     ${EM?`<div class="bform"><b>배너 등록</b><label>① IMAGE</label><input id="bfi" placeholder="Image URL"><label>② LINK</label><input id="bfl" placeholder="https://…"><label>③ NAME · EMPTY = DOMAIN</label><input id="bfn"><button type="button" class="btn pri" id="bfsave" style="margin-top:16px">SAVE</button><p class="st" id="bfst"></p></div>`:''}
     </section></div>`;
   placeTheme();setupGambit();
+  app.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{b.textContent=await copyText(b.dataset.copy)?'copied':'failed';setTimeout(()=>b.textContent='copy',1200)});
+  const val=id=>document.getElementById(id).value.trim();
   const ms=document.getElementById('bmsave');
-  if(ms)ms.onclick=async()=>{const{data}=await sb.from('settings').select('value').eq('key','home').single();const v=data.value;v.ban=v.ban||{};v.ban.mine={title:document.getElementById('bmt').value.trim(),sub:document.getElementById('bmsub').value.trim(),src:document.getElementById('bmi').value.trim(),url:document.getElementById('bml').value.trim()};
-    const{error}=await sb.from('settings').update({value:v}).eq('key','home');
-    if(error)document.getElementById('bmst').textContent=error.message;else bannerView()};
+  if(ms)ms.onclick=()=>{const m={title:val('bmt'),sub:val('bmsub'),src:val('bmi'),url:val('bml')};banSave(v=>v.mine=m)};
   let editId=null;
-  app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>x.id===b.dataset.id);editId=r.id;document.getElementById('bfi').value=r.image_url;document.getElementById('bfl').value=r.link_url||'';document.getElementById('bfn').value=r.name||'';document.getElementById('bfsave').textContent='UPDATE';document.getElementById('bfi').scrollIntoView({behavior:'smooth'})});
-  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('삭제할까요?'))return;const{error}=await sb.from('banners').delete().eq('id',b.dataset.del);if(error)alert(error.message);else bannerView()});
+  app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>String(x.id)===b.dataset.id);if(!r)return;editId=String(r.id);document.getElementById('bfi').value=r.image_url;document.getElementById('bfl').value=r.link_url||'';document.getElementById('bfn').value=r.name||'';document.getElementById('bfsave').textContent='UPDATE';document.getElementById('bfi').scrollIntoView({behavior:'smooth',block:'center'})});
+  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('삭제할까요?'))banSave(v=>v.list=v.list.filter(x=>String(x.id)!==b.dataset.del))});
   const sv=document.getElementById('bfsave');
-  if(sv)sv.onclick=async()=>{const vals={image_url:document.getElementById('bfi').value.trim(),link_url:document.getElementById('bfl').value.trim(),name:document.getElementById('bfn').value.trim()};const{error}=editId?await sb.from('banners').update(vals).eq('id',editId):await sb.from('banners').insert(vals);
-    if(error){document.getElementById('bfst').textContent=error.message;alert(error.message)}else bannerView()};
+  if(sv)sv.onclick=()=>{const n={image_url:val('bfi'),link_url:val('bfl'),name:val('bfn')};
+    if(!n.image_url){document.getElementById('bfst').textContent='이미지 주소를 넣어주세요.';return}
+    banSave(v=>{const r=v.list.find(x=>String(x.id)===editId);if(r)Object.assign(r,n);else v.list.push({id:String(Date.now()),...n})})};
 }
 
 /* ---------- links without <a href>: the browser shows no URL on hover ---------- */
@@ -1006,7 +1028,9 @@ addEventListener('hashchange',route);
 (async()=>{
   try{
     if(sb){const{data}=await sb.auth.getSession();USER=data.session?data.session.user:null;
-      sb.auth.onAuthStateChange(async(ev,s)=>{USER=s?s.user:null;
+      sb.auth.onAuthStateChange(async(ev,s)=>{const u=s?s.user:null;
+        if((u&&u.id)===(USER&&USER.id)){USER=u;return}
+        USER=u;
         if(!USER)EM=false;sync();
         await loadNotes();route();});}
     sync();
