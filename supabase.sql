@@ -21,3 +21,28 @@ create policy "pgn_notes owner only"
   to authenticated
   using (true)
   with check (true);
+
+-- pgn: hidden games (owner chooses which games are visible).
+-- Anyone may read the list (so hidden games stay hidden for visitors);
+-- only a logged-in user may change it.
+create table if not exists public.pgn_hidden (
+  game_id    text primary key,
+  created_at timestamptz not null default now()
+);
+
+alter table public.pgn_hidden enable row level security;
+
+drop policy if exists "pgn_hidden public read" on public.pgn_hidden;
+create policy "pgn_hidden public read"
+  on public.pgn_hidden
+  for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "pgn_hidden owner write" on public.pgn_hidden;
+create policy "pgn_hidden owner write"
+  on public.pgn_hidden
+  for all
+  to authenticated
+  using (true)
+  with check (true);

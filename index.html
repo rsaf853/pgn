@@ -44,6 +44,10 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 @media(max-width:420px){.grid{grid-template-columns:1fr}}
 .card{display:grid;height:100%;grid-template-columns:minmax(0,57%) minmax(0,43%);border:1px solid var(--line);text-decoration:none;background:var(--bg)}
 .card:hover{border-color:var(--fg)}
+.card{position:relative}
+.card.is-hidden{opacity:.42}
+.hidebtn{position:absolute;top:8px;right:8px;z-index:3;border:1px solid var(--fg);background:var(--bg);color:var(--fg);padding:3px 9px;font:700 10px var(--sans);letter-spacing:.09em;text-transform:uppercase}
+.hidebtn:hover{background:var(--fg);color:var(--bg)}
 .card .bd{border-right:1px solid var(--line);display:flex}.card .cbd{flex:1}
 .card .meta{padding:12px 13px;display:flex;flex-direction:column;gap:5px;min-width:0}
 .card .res{font:800 21px/1 var(--sans);letter-spacing:-.04em}
@@ -264,7 +268,7 @@ function openingOf(g){
 }
 
 /* ---------- state ---------- */
-let GAMES=[],NOTES={},USER=null,EM=false,LOADERR='',FILTER={speed:'all',result:'all',q:'',sort:'new'},SHOWN=60;
+let GAMES=[],NOTES={},HIDDEN=new Set(),USER=null,EM=false,LOADERR='',FILTER={speed:'all',result:'all',q:'',sort:'new'},SHOWN=60;
 let CUR=null; /* current game view {g,ply,flip,timer} */
 const demo=new URLSearchParams(location.search).has('demo');
 
@@ -334,6 +338,28 @@ async function loadNotes(){
   if(error){NOTES={__err:error.message};return}
   for(const row of data||[])NOTES[row.game_id]={note:row.note||'',comments:row.comments||{}};
 }
+async function loadHidden(){
+  if(demo)return;
+  HIDDEN=new Set();
+  if(!sb)return;
+  const{data,error}=await sb.from('pgn_hidden').select('game_id');
+  if(error)return; /* table not created yet: everything visible */
+  for(const row of data||[])HIDDEN.add(row.game_id);
+}
+async function toggleHidden(gameId){
+  const hide=!HIDDEN.has(gameId);
+  if(hide)HIDDEN.add(gameId);else HIDDEN.delete(gameId);
+  listView();placeTheme();
+  if(demo)return;
+  const{error}=hide
+    ?await sb.from('pgn_hidden').insert({game_id:gameId})
+    :await sb.from('pgn_hidden').delete().eq('game_id',gameId);
+  if(error){ /* roll back and tell her */
+    if(hide)HIDDEN.delete(gameId);else HIDDEN.add(gameId);
+    listView();placeTheme();
+    alert('Could not save visibility: '+error.message+'\nRun the pgn_hidden part of supabase.sql once.');
+  }
+}
 async function saveNote(gameId){
   const el=$('#savedMsg');
   if(demo){if(el)el.textContent='Saved · only you can see this';return}
@@ -345,7 +371,7 @@ async function saveNote(gameId){
 
 /* ---------- list view ---------- */
 function filtered(){
-  let list=GAMES.slice();
+  let list=GAMES.filter(g=>EM||!HIDDEN.has(g.id));
   if(FILTER.speed!=='all')list=list.filter(g=>g.speed===FILTER.speed);
   if(FILTER.result!=='all')list=list.filter(g=>{
     if(FILTER.result==='draw')return !g.winner&&g.status!=='started';
@@ -361,7 +387,9 @@ function cardHtml(g){
   const finalPly=g.G.M.length,flip=sideName(g,'white')!==NAMES.a;
   const w=g.players.white,b=g.players.black;
   const hasNote=USER&&NOTES[g.id]&&(NOTES[g.id].note||Object.keys(NOTES[g.id].comments||{}).length);
-  return `<a class="card" href="#/game/${esc(g.id)}">
+  const hid=HIDDEN.has(g.id);
+  return `<a class="card${hid?' is-hidden':''}" href="#/game/${esc(g.id)}">
+    ${EM?`<span class="hidebtn" role="button" data-hide="${esc(g.id)}">${hid?'Show':'Hide'}</span>`:''}
     <div class="bd">${boardHtml(g.G.P[finalPly].b,{flip,last:lastSq(g.G,finalPly)})}</div>
     <div class="meta">
       <div class="res">${g.res.score}<small>${esc(statusWord(g.status))}</small></div>
@@ -384,15 +412,16 @@ function listView(){
     <div class="empty"><b>Lichess does not know one of those usernames.</b><br>Check them in Settings (log in, edit mode, bottom of the page).</div>`;
     return;
   }
-  const winsA=GAMES.filter(g=>g.winner&&sideName(g,g.winner)===NAMES.a).length;
-  const winsB=GAMES.filter(g=>g.winner&&sideName(g,g.winner)===NAMES.b).length;
-  const draws=GAMES.filter(g=>!g.winner&&g.status!=='started'&&g.status!=='created').length;
+  const vis=GAMES.filter(g=>EM||!HIDDEN.has(g.id));
+  const winsA=vis.filter(g=>g.winner&&sideName(g,g.winner)===NAMES.a).length;
+  const winsB=vis.filter(g=>g.winner&&sideName(g,g.winner)===NAMES.b).length;
+  const draws=vis.filter(g=>!g.winner&&g.status!=='started'&&g.status!=='created').length;
   const speeds=[...new Set(GAMES.map(g=>g.speed).filter(Boolean))];
   const list=filtered();
   app.innerHTML=`
   <h1 class="title">K. Anderson <em>vs</em> R. Spencer</h1>
   <div class="stats">
-    <div><b>${GAMES.length}</b><span>Games</span></div>
+    <div><b>${vis.length}</b><span>Games</span></div>
     <div><b>${winsA}</b><span>Anderson</span></div>
     <div><b>${draws}</b><span>Draws</span></div>
     <div><b>${winsB}</b><span>Spencer</span></div>
@@ -419,6 +448,9 @@ function listView(){
   const q=$('#q');q.addEventListener('input',()=>{FILTER.q=q.value;SHOWN=60;
     const pos=q.selectionStart;listView();const nq=$('#q');nq.focus();nq.setSelectionRange(pos,pos)});
   const more=$('#moreBtn');if(more)more.onclick=()=>{SHOWN+=60;listView()};
+  app.querySelectorAll('[data-hide]').forEach(el=>el.addEventListener('click',e=>{
+    e.preventDefault();e.stopPropagation();toggleHidden(el.dataset.hide);
+  }));
 }
 
 /* ---------- game view ---------- */
@@ -427,7 +459,7 @@ function moveLabel(ply){ /* ply is 1-based count of half-moves played */
 }
 function gameView(id){
   rescueTheme();
-  const g=GAMES.find(x=>x.id===id);
+  const g=GAMES.find(x=>x.id===id&& (EM||!HIDDEN.has(x.id)));
   if(!g){app.innerHTML=`<a class="back" href="#/">← All games</a><div class="empty" style="margin-top:20px"><b>That game is not in the collection.</b></div>`;return}
   CUR={g,ply:g.G.M.length,flip:sideName(g,'white')!==NAMES.a,timer:null};
   const note=NOTES[g.id]||{note:'',comments:{}};
@@ -656,6 +688,7 @@ addEventListener('hashchange',route);
         await loadNotes();route();});}
     sync();
     await loadGames();
+    await loadHidden();
     await loadNotes();
     route();
     /* new games appear on their own: re-check Lichess every minute
