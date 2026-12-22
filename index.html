@@ -97,13 +97,17 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 .pbar i.b{background:var(--fg)}
 .controls{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .controls .pos{margin-left:auto;font:600 12px var(--sans);color:var(--mut);font-variant-numeric:tabular-nums}
-.moves{border:1px solid var(--line);padding:14px 16px;max-height:430px;overflow:auto;font-size:14.5px;line-height:2}
-.moves .no{color:var(--mut);font-weight:600;margin-right:2px;font-size:12.5px}
-.moves button{padding:1px 5px;font-weight:550;position:relative}
-.moves button:hover{background:var(--hl)}
-.moves button.on{background:var(--fg);color:var(--bg)}
-.moves button.has::after{content:"";position:absolute;right:1px;top:3px;width:4px;height:4px;background:currentColor}
-.moves .pair{display:inline-block;margin-right:12px;white-space:nowrap}
+.pz-h{display:flex;justify-content:space-between;font:600 10px var(--sans);letter-spacing:.06em;color:var(--mut);padding-bottom:6px;border-bottom:1px solid var(--fg)}
+.pz-mv{max-height:min(56vh,480px);overflow:auto;border-bottom:1px solid var(--line)}
+.mr{display:grid;grid-template-columns:34px 1fr 1fr;align-items:stretch}
+.mr .n{background:var(--soft);color:var(--mut);font:600 11px var(--sans);display:grid;place-items:center;padding:6px 0}
+.mr .m{padding:6px 10px;font:600 13px var(--sans);min-height:30px;border:1px solid transparent;position:relative;text-align:left}
+.mr button.m:hover{background:var(--hl)}
+.mr .m.cur{border-color:var(--fg);background:var(--hl)}
+.mr .m.has::after{content:"";position:absolute;right:4px;top:4px;width:4px;height:4px;background:currentColor}
+.mr .gp{width:15px;height:15px;vertical-align:-3px;margin-right:3px}
+.pz-a{display:inline-block;margin-top:10px;color:var(--mut);font:500 10px var(--sans);letter-spacing:.06em;text-decoration:none;text-transform:uppercase}
+.pz-a:hover{color:var(--fg);text-decoration:underline}
 .panel{border:1px solid var(--line);padding:14px 16px;margin-top:14px}
 .panel h2{font:700 10px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
 .panel textarea{width:100%;border:1px solid var(--line);background:var(--bg);padding:10px;font-size:14px;line-height:1.6;resize:vertical;min-height:92px}
@@ -167,7 +171,7 @@ footer .sp{flex:1}
  .card .sub{font-size:10px;line-height:1.6}
  #themeBtn.on-box{right:0}
  .ghead h1{font-size:24px}
- .moves{max-height:300px}
+ .pz-mv{max-height:300px}
 }
 @media(max-width:380px){
  .card .who span{display:block}
@@ -463,6 +467,7 @@ function listView(){
 }
 
 /* ---------- game view ---------- */
+const figHtml=x=>{const m=/^[NBRQK]/.exec(x);return m?`<svg class="bnpc gp w" viewBox="0 0 40 40" aria-hidden="true"><use href="#bn${m[0]}"/></svg>`+esc(x.slice(1)):esc(x)};
 function moveLabel(ply){ /* ply is 1-based count of half-moves played */
   return ply<1?'Start':(ply%2?((ply+1)/2)+'. ':(ply/2)+'… ')+CUR.g.G.M[ply-1];
 }
@@ -477,7 +482,7 @@ function gameView(id){
   <div class="ghead"><h1>${esc(sideName(g,'white'))} — ${esc(sideName(g,'black'))}</h1><span class="res">${g.res.score}</span></div>
   <p class="gmeta"><span class="op">${g.op.eco?esc(g.op.eco)+' · ':''}${esc(g.op.name)}</span><br>
   ${esc(cap(g.speed||''))} ${clockWord(g)} · ${g.rated?'Rated':'Casual'}${g.variant&&g.variant!=='standard'?' · '+esc(cap(g.variant)):''} · ${esc(statusWord(g.status))} · ${Math.ceil(g.G.M.length/2)} moves
-  ${demo?'':'· <a href="https://lichess.org/'+esc(g.id)+'" target="_blank" rel="noopener">Open on Lichess ↗</a>'}</p>
+  </p>
   <div class="glay">
     <div>
       <div class="pbar" id="topBar"></div>
@@ -497,7 +502,9 @@ function gameView(id){
       <div class="panel" id="commentPanel"></div>
     </div>
     <div>
-      <div class="moves" id="moves"></div>
+      <div class="pz-h"><span>MOVES</span><span>GAME · ${esc(g.id)}</span></div>
+      <div class="pz-mv" id="moves"></div>
+      ${demo?'':`<a class="pz-a" href="https://lichess.org/${esc(g.id)}" target="_blank" rel="noopener">Open on Lichess ↗</a>`}
       ${USER?`<div class="panel">
         <h2>Note · only you</h2>
         ${NOTES.__err?`<p class="locked-note">Notes table is not set up yet (${esc(NOTES.__err)}). Run <b>supabase.sql</b> from the repo once in the Supabase SQL editor.</p>`
@@ -555,15 +562,15 @@ function paintGame(){
   const comments=(NOTES[g.id]||{}).comments||{};
   let mh='';
   for(let i=0;i<g.G.M.length;i+=2){
-    mh+=`<span class="pair"><span class="no">${i/2+1}.</span>`+
-      `<button data-ply="${i+1}" class="${ply===i+1?'on':''}${USER&&comments[i+1]?' has':''}">${esc(g.G.M[i])}</button>`+
-      (g.G.M[i+1]?`<button data-ply="${i+2}" class="${ply===i+2?'on':''}${USER&&comments[i+2]?' has':''}">${esc(g.G.M[i+1])}</button>`:'')+
-      '</span>';
+    mh+=`<div class="mr"><span class="n">${i/2+1}</span>`+
+      `<button data-ply="${i+1}" class="m${ply===i+1?' cur':''}${USER&&comments[i+1]?' has':''}">${figHtml(g.G.M[i])}</button>`+
+      (g.G.M[i+1]?`<button data-ply="${i+2}" class="m${ply===i+2?' cur':''}${USER&&comments[i+2]?' has':''}">${figHtml(g.G.M[i+1])}</button>`:'<span class="m"></span>')+
+      '</div>';
   }
-  mh+=` <b>${g.res.score}</b>`;
+  mh+=`<div class="mr"><span class="n"></span><span class="m"><b>${g.res.score}</b></span><span class="m"></span></div>`;
   const mv=$('#moves');mv.innerHTML=mh;
   mv.querySelectorAll('[data-ply]').forEach(b=>b.onclick=()=>goPly(+b.dataset.ply));
-  const on=mv.querySelector('button.on');if(on)on.scrollIntoView({block:'nearest'});
+  const on=mv.querySelector('button.cur');if(on)on.scrollIntoView({block:'nearest'});
   /* comment panel for current move */
   const cp=$('#commentPanel');
   cp.hidden=!USER;
