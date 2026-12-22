@@ -106,7 +106,7 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 .cbd .bnpc{width:86%;height:86%;fill:var(--pf);stroke:var(--ps);stroke-width:1.4;stroke-linejoin:round;position:relative}
 .bnpc.w{--pf:var(--cw);--ps:var(--cwl);--pe:#111}
 .bnpc.k{--pf:var(--ck);--ps:var(--ckl);--pe:var(--cw)}
-.back{display:inline-block;margin:0 0 4px;font:700 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--mut)}
+.back{display:inline-block;margin:0 0 34px;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);text-decoration:none}
 .back:hover{color:var(--fg)}
 .ghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px;margin-bottom:4px}
 .ghead h1{font:800 clamp(24px,4vw,38px)/1.1 var(--sans);letter-spacing:-.05em;margin:0}
@@ -686,9 +686,9 @@ function gameView(id){
   CUR={g,ply:g.G.M.length,flip:sideName(g,'white')!==NAMES.a,timer:null};
   const note=NOTES[g.id]||{note:'',comments:{}};
   app.innerHTML=`
+  <a class="back" href="#/">← All games</a>
   <div class="glay">
     <div class="gside">
-  <a class="back" href="#/">← All games</a>
   <div class="ghead"><h1>${esc(sideName(g,'white'))} — ${esc(sideName(g,'black'))}</h1><span class="res">${g.res.score}</span></div>
   <p class="gmeta"><span class="op">${g.op.eco?esc(g.op.eco)+' · ':''}${esc(g.op.name)}</span><br>
   ${esc(cap(g.speed||''))} ${clockWord(g)} · ${g.rated?'Rated':'Casual'}${g.variant&&g.variant!=='standard'?' · '+esc(cap(g.variant)):''} · ${esc(statusWord(g.status))} · ${Math.ceil(g.G.M.length/2)} moves
