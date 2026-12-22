@@ -788,7 +788,7 @@ function setAdj(p,src,o){
 async function bannerView(){
   rescueTheme();CUR=null;app.style.minHeight='';
   if(!app.querySelector('.blay')){
-    app.innerHTML=`<div class="titlerow"><h1 class="title">Queen’s Gambit<br>${gambitBtn('Accepted','Declined?','#/')}</h1></div><p style="color:var(--mut)">불러오는 중…</p>`;
+    app.innerHTML=`<div class="titlerow"><h1 class="title">Queen’s Gambit<br>${gambitBtn('Accepted','Declined?','#/')}</h1></div><p style="color:var(--mut)">Waiting for the next move…</p>`;
     setupGambit();}
   const store=await banLoad(),mine=store.mine||{},rows=store.list||[];
   if(location.hash!=='#/banners')return;
