@@ -235,7 +235,9 @@ body #intro>span{right:var(--in);bottom:var(--in);font-size:clamp(26px,3vw,34px)
 body #intro>#intro-next{right:calc(var(--in) - 6px);bottom:var(--in);font-size:clamp(26px,3vw,34px)}
 /* 사이트 제목 키우기 */
 main h1.title{font-size:clamp(34px,6vw,45px)}
-@media(max-width:720px){main h1.title{font-size:clamp(28px,8vw,40px)}}
+@media(max-width:720px){main h1.title{font-size:clamp(34px,10.5vw,52px)}main .say{font-size:20px}}
+main .pbar .ck{font:700 18px/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.02em;padding:5px 8px;min-width:4.2em;text-align:right;border:1.5px solid var(--fg);color:var(--fg)}
+main .pbar .ck.on{background:var(--fg);color:var(--bg)}
 </style>
 </head>
 <body>
@@ -321,14 +323,14 @@ const CAM=14; // 카메라 거리 (작을수록 원근이 강해짐)
 const pr=(x,z,y=0)=>{const a=x*Math.cos(yaw)-z*Math.sin(yaw),d=x*Math.sin(yaw)+z*Math.cos(yaw),
  f=CAM/(CAM-d*Math.cos(pitch)-y*Math.sin(pitch));
  return[cx+a*S*f,cy+(d*Math.sin(pitch)-y*Math.cos(pitch))*S*f,d,f]};
-function poly(p,f){g.beginPath();p.forEach(v=>g.lineTo(v[0],v[1]));g.closePath();g.fillStyle=f;g.fill();g.strokeStyle='#000';g.lineWidth=2.6;g.stroke()}
+function poly(p,f){g.beginPath();p.forEach(v=>g.lineTo(v[0],v[1]));g.closePath();g.fillStyle=f;g.fill();g.strokeStyle='#000';g.lineWidth=innerWidth<=720?2.1:2.6;g.stroke()}
 function setup(){men=[];n=0;[[0,1,'rnbqkbnr'],[1,1,'pppppppp'],[6,0,'pppppppp'],[7,0,'rnbqkbnr']].forEach(([r,w,row])=>[...row].forEach((t,f)=>men.push({t,w,f,r,x:f,z:r})))}
 // Queen’s Gambit Declined, Exchange Variation
 const M='d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c4d5 e6d5 c1g5 f8e7 e2e3 c7c6 f1d3 b8d7 d1c2 e8g8 g1f3 f8e8 e1g1 d7f8 a1b1 a7a5 a2a3 f8g6 b2b4 a5b4 a3b4'.split(' '),N='d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 c6 Bd3 Nbd7 Qc2 O-O Nf3 Re8 O-O Nf8 Rab1 a5 a3 Ng6 b4 axb4 axb4'.split(' ');
 function step(){if(n==M.length)return setup();const f=M[n].charCodeAt(0)-97,r=M[n][1]-1,m=men.find(p=>p.f==f&&p.r==r),tf=M[n].charCodeAt(2)-97,tr=M[n][3]-1;
  men=men.filter(p=>p.f!=tf||p.r!=tr); // 잡힌 말
  if(m.t=='k'&&Math.abs(tf-f)==2){const R=men.find(p=>p.r==r&&p.f==(tf>f?7:0));R.f=tf>f?5:3} // 캐슬링
- m.f=tf;m.r=tr;out.textContent=(n%2?'...':n/2+1+'. ')+N[n];n++;if(n==10){seen=true;setTimeout(showNext,600)}}
+ m.f=tf;m.r=tr;out.textContent=(n%2?'...':n/2+1+'. ')+N[n];n++;if(n==10){seen=true;setTimeout(showNext,450)}}
 function draw(){
  if(!el.isConnected)return;
  const d=devicePixelRatio,W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);g.lineJoin='round';
@@ -337,12 +339,12 @@ function draw(){
  q.forEach((a,i)=>{const b=q[(i+1)%4];if(pr((a[0]+b[0])/2,(a[1]+b[1])/2)[2]>E*E/(CAM*Math.cos(pitch)))poly([pr(...a),pr(...b),pr(...b,-.45),pr(...a,-.45)],'#000')});
  poly(q.map(a=>pr(...a)),'#fff');
  for(let f=0;f<8;f++)for(let r=0;r<8;r++){const x=f-4,z=3-r;poly([[x,z],[x+1,z],[x+1,z+1],[x,z+1]].map(a=>pr(...a)),(f+r)%2?'#fff':'#000')}
- men.forEach(m=>{m.x+=(m.f-m.x)*.12;m.z+=(m.r-m.z)*.12;m.p=pr(m.x-3.5,3.5-m.z)});
+ men.forEach(m=>{m.x+=(m.f-m.x)*.15;m.z+=(m.r-m.z)*.15;m.p=pr(m.x-3.5,3.5-m.z)});
  g.lineCap='round';
  [...men].sort((a,b)=>a.p[2]-b.p[2]).forEach(m=>{
   const X=m.x-3.5,Z=3.5-m.z,u=.0095,k=S*m.p[3]*u,turn=m.w?.55:-.55;
   const at=(v,a)=>{const C=Math.cos(a),s=Math.sin(a);return pr(X+(v[0]*C-v[2]*s)*u,Z+(v[0]*s+v[2]*C)*u,v[1]*u)};
-  const fill=m.w?'#fff':'#000',ink=m.w?'#000':'#fff',lw=Math.max(2.6,4.1*k),view=[Math.cos(-yaw),Math.sin(-yaw)];
+  const fill=m.w?'#fff':'#000',ink=m.w?'#000':'#fff',lw=Math.max(2.6,4.1*k)*(W<=720?.8:1),view=[Math.cos(-yaw),Math.sin(-yaw)];
   const depth=F=>F.crown?0:F.reduce((t,f)=>t+at(f[0],F.k?turn:0)[2],0)/F.length;
   staunton['prnbqk'.indexOf(m.t)].forEach(group=>[...group].sort((a,b)=>depth(a)-depth(b)).forEach(F=>{const a=F.k?turn:0;
    g.beginPath();F.forEach(face=>{const q=face.map(v=>at(v,a));let A=0;q.forEach((v,i)=>{const w=q[(i+1)%q.length];A+=v[0]*w[1]-w[0]*v[1]});if(A<0)q.reverse();trace(q)});
@@ -366,7 +368,7 @@ let ready=false,seen=false;
 const showNext=()=>{if(ready&&seen){btn.classList.add('on');out.style.opacity=0}};
 window.introDone=()=>{ready=true;showNext()};
 btn.onclick=()=>{el.classList.add('go');try{sessionStorage.setItem('pgn-intro','1')}catch(e){}clearInterval(timer);setTimeout(()=>el.remove(),1200)};
-setup();const timer=setInterval(step,780);draw();
+setup();const timer=setInterval(step,620);draw();
 })();</script>
 
 <style>main .pager{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:28px;font:600 18px/1.2 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
@@ -522,6 +524,17 @@ function clockWord(g){
   const m=g.clock.initial/60,init=Number.isInteger(m)?m:Math.round(m*10)/10;
   return init+'+'+g.clock.increment;
 }
+// 그 수까지의 남은 시간 (PGN의 %clk, 없으면 clocks 배열)
+function clockAt(g,ply,colour){
+  if(!g.clock)return g.daysPerTurn?g.daysPerTurn+'d':'∞';
+  if(!g.T){const t=[...String(g.pgn||'').matchAll(/\[%clk\s+(\d+):(\d+):(\d+(?:\.\d+)?)\]/g)].map(m=>+m[1]*3600+ +m[2]*60+ +m[3]);
+    g.T=t.length?t:(g.clocks||[]).map(v=>v/100)}
+  let sec=g.clock.initial;
+  for(let i=colour==='white'?0:1;i<ply;i+=2){if(g.T[i]==null)return '–:––';sec=g.T[i]}
+  sec=Math.max(0,Math.floor(sec));
+  const h=Math.floor(sec/3600),m=Math.floor(sec/60)%60,x=String(sec%60).padStart(2,'0');
+  return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x;
+}
 function prep(g){
   g.G=parsePgn(g.pgn,g.initialFen);
   g.op=openingOf(g);
@@ -544,17 +557,17 @@ async function loadGames(){
   if(demo){ACCT={a:'anderson',b:'spencer'};GAMES=DEMO.map(prep);return}
   const acct=await resolveAccounts();
   if(!acct){LOADERR='noacct';return}
-  const url=`https://lichess.org/api/games/user/${encodeURIComponent(acct.a)}?vs=${encodeURIComponent(acct.b)}&max=300&pgnInJson=true&opening=true&clocks=false&evals=false&accuracy=false`;
+  const url=`https://lichess.org/api/games/user/${encodeURIComponent(acct.a)}?vs=${encodeURIComponent(acct.b)}&max=300&pgnInJson=true&opening=true&clocks=true&evals=false&accuracy=false`;
   const r=await fetch(url,{headers:{Accept:'application/x-ndjson'}});
   if(r.status===404){LOADERR='notfound';return}
   if(!r.ok)throw new Error('Lichess returned '+r.status);
   const text=await r.text();
-  try{localStorage.setItem('pgn-cache-v1',JSON.stringify({a:acct.a,b:acct.b,text}))}catch(e){}
+  try{localStorage.setItem('pgn-cache-v2',JSON.stringify({a:acct.a,b:acct.b,text}))}catch(e){}
   GAMES=text.trim().split('\n').filter(Boolean).map(l=>prep(JSON.parse(l)));
 }
 function cachedGames(){
   if(demo)return false;
-  try{const c=JSON.parse(localStorage.getItem('pgn-cache-v1')||'null');
+  try{const c=JSON.parse(localStorage.getItem('pgn-cache-v2')||'null');
     if(c&&c.text){ACCT=ACCT||{a:c.a,b:c.b};
       GAMES=c.text.trim().split('\n').filter(Boolean).map(l=>prep(JSON.parse(l)));
       return GAMES.length>0}}catch(e){}
@@ -623,7 +636,7 @@ function cardHtml(g,i){
     <div class="bd">${boardHtml(g.G.P[finalPly].b,{flip,last:lastSq(g.G,finalPly)})}</div>
     <div class="meta">
       <div class="res">${g.res.score}<small>${esc(statusWord(g.status))}</small></div>
-      <div class="who"><i></i>${esc(sideName(g,'white'))} <span>${w.rating||''}</span><br><i class="b"></i>${esc(sideName(g,'black'))} <span>${b.rating||''}</span></div>
+      <div class="who"><i></i>${esc(sideName(g,'white'))}<br><i class="b"></i>${esc(sideName(g,'black'))}</div>
       <div class="op">${g.op.eco?`<b>${esc(g.op.eco)}</b>`:''}${esc(g.op.name)}</div>
       <div class="sub">${esc(cap(g.speed||''))} ${clockWord(g)} · ${g.rated?'Rated':'Casual'}${g.variant&&g.variant!=='standard'?' · '+esc(cap(g.variant)):''}<br>${Math.ceil(finalPly/2)} moves${hasNote?' · <span class="note">✎ note</span>':''}</div>
     </div></div>`;
@@ -838,7 +851,7 @@ function gameView(id){
   CUR={g,ply:g.G.M.length,flip:sideName(g,'white')!==NAMES.a,timer:null};
   const note=NOTES[g.id]||{note:'',comments:{}};
   const [opName,...opRest]=String(g.op.name||'').split(': '),opVar=opRest.join(': ');
-  const player=c=>`<i class="${c==='black'?'b':''}"></i>${esc(sideName(g,c))} <span>${g.players[c].rating||''}</span>`;
+  const player=c=>`<i class="${c==='black'?'b':''}"></i>${esc(sideName(g,c))}`;
   app.innerHTML=`
   <div class="g3top"><button type="button" class="back" data-href="#/">← All games</button><span id="themeSlot"></span></div>
   <div class="g3">
@@ -924,7 +937,7 @@ function paintGame(){
   const{g,ply,flip}=CUR;
   $('#gboard').innerHTML=boardHtml(g.G.P[ply].b,{flip,coords:true,last:lastSq(g.G,ply)});
   const top=flip?'white':'black',bot=flip?'black':'white';
-  const bar=c=>`<span><i class="${c==='black'?'b':''}"></i>${esc(sideName(g,c))}</span><span>${g.players[c].rating||''}</span>`;
+  const bar=c=>`<span><i class="${c==='black'?'b':''}"></i>${esc(sideName(g,c))}</span><b class="ck${ply<g.G.M.length&&(ply%2?'black':'white')===c?' on':''}">${clockAt(g,ply,c)}</b>`;
   $('#topBar').innerHTML=bar(top);$('#botBar').innerHTML=bar(bot);
   $('#posLbl').textContent=moveLabel(ply)+' · '+ply+'/'+g.G.M.length;
   const comments=(NOTES[g.id]||{}).comments||{};
