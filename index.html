@@ -1301,5 +1301,21 @@ main .bmine .bk-mine img{border:0}
 .adj input[type=checkbox]{width:auto;margin:0}
 .adj input[type=range]{flex:1;min-width:0;padding:0;border:0;accent-color:var(--fg)}
 </style>
+<style>/* 이름·시계 B */
+main .pbar{height:40px;padding:0 2px;font:700 16px/1 var(--sans);color:var(--fg)}
+main .pbar span{display:flex;align-items:center;font:inherit;color:inherit}
+main .pbar i{width:11px;height:11px;margin-right:8px;border-color:currentColor}
+main .pbar i.b{background:currentColor}
+main .pbar[id] .ck,main .pbar[id] .ck.on{font:inherit;font-variant-numeric:tabular-nums;color:inherit;background:none;border:0;padding:5px 0;min-width:0;border-bottom:2px solid transparent;border-top:2px solid transparent}
+main .pbar[id] .ck.on{border-bottom-color:currentColor}
+main:has(.ck.on) .pbar:not(:has(.ck.on)){color:var(--mut)}
+</style>
+<style>/* 이름 얇게, 차례는 시계 굵기로 */
+main .pbar[id] .ck,main .pbar[id] .ck.on{border:0;padding:0;font-weight:400}
+main .pbar[id] .ck.on{font-weight:850}
+main .pbar[id] span{font-weight:300;letter-spacing:-.045em}
+</style>
+<style>main #posLbl{display:none}main .pbar[id] .ck,main .pbar[id] .ck.on{font-weight:500}main .pbar[id] .ck.on{font-weight:700}</style>
+<style>main .pbar[id] span{font-weight:450}</style>
 </body>
 </html>
