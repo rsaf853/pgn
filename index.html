@@ -1331,5 +1331,57 @@ main .pbar[id] span{font-weight:300;letter-spacing:-.045em}
 }
 </style>
 <style>main .pbar[id] span b.ttl{font-weight:700;margin-right:.28em}main .pbar[id] span i{margin-right:6px}</style>
+<style>
+.gboard{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.gboard .dsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.62;z-index:3}
+</style>
+<script>(()=>{
+/* 판 위 화살표: 오른쪽 끌기=회색, Command=초록, Shift=파랑 / 휴대폰은 길게 누른 뒤 끌기 */
+const SHAPES={},COL=['var(--fg)','#04ff00','#0040ff'];let from=null,to=null,cur=0;
+const key=()=>CUR.g.id+':'+CUR.ply, mid=i=>{const k=CUR.flip?63-i:i;return[(k%8)*100+50,(k>>3)*100+50]};
+function shape(a,b,c){
+  const[x,y]=mid(a),[X,Y]=mid(b);
+  if(a===b)return `<circle cx="${x}" cy="${y}" r="44" fill="none" stroke="${COL[c]}" stroke-width="8"/>`;
+  const L=Math.hypot(X-x,Y-y),u=(X-x)/L,v=(Y-y)/L,B=L-32,P=(d,w)=>`${x+u*d-v*w} ${y+v*d+u*w}`;
+  return `<path d="M${P(20,9)}L${P(B,9)}L${P(B,23)}L${P(L,0)}L${P(B,-23)}L${P(B,-9)}L${P(20,-9)}Z" fill="${COL[c]}"/>`;
+}
+function paint(){
+  const el=document.getElementById('gboard');if(!el||!CUR)return;
+  el.querySelector('.dsvg')?.remove();
+  const list=[...(SHAPES[key()]||[])];if(from!==null)list.push([from,to,cur]);
+  el.insertAdjacentHTML('beforeend',`<svg class="dsvg" viewBox="0 0 800 800">${list.map(s=>shape(...s)).join('')}</svg>`);
+}
+function sq(p,el){const r=el.getBoundingClientRect(),c=Math.floor((p.clientX-r.left)/r.width*8),w=Math.floor((p.clientY-r.top)/r.height*8);
+  if(c<0||c>7||w<0||w>7)return null;const k=w*8+c;return CUR.flip?63-k:k}
+const start=(p,el,c)=>{from=to=sq(p,el);cur=c;paint()};
+const move=(p,el)=>{const s=sq(p,el);if(s!==null&&s!==to){to=s;paint()}};
+function end(){if(from===null)return;const l=SHAPES[key()]||=[],i=l.findIndex(s=>s[0]===from&&s[1]===to);
+  i<0?l.push([from,to,cur]):l[i][2]===cur?l.splice(i,1):l[i]=[from,to,cur];from=null;paint()}
+const clear=()=>{if(SHAPES[key()]?.length){delete SHAPES[key()];paint()}};
+function bind(el){
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  // PC
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;
+    if(e.button!==2&&!e.metaKey&&!e.shiftKey&&!e.ctrlKey){clear();return}
+    e.preventDefault();el.setPointerCapture(e.pointerId);start(e,el,e.metaKey?1:e.shiftKey?2:0)});
+  el.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&from!==null)move(e,el)});
+  el.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')end()});
+  // 휴대폰: 짧게 누르면 지우기, 길게 누르면 그리기 (그냥 밀면 화면 스크롤)
+  let timer=0,at=null;
+  const stop=()=>{clearTimeout(timer);timer=0};
+  el.addEventListener('touchstart',e=>{stop();if(e.touches.length>1){from=null;at=null;paint();return}
+    const t=e.touches[0];at={clientX:t.clientX,clientY:t.clientY};
+    timer=setTimeout(()=>{timer=0;start(at,el,0);navigator.vibrate?.(10)},300)},{passive:true});
+  el.addEventListener('touchmove',e=>{const t=e.touches[0];
+    if(from!==null){e.preventDefault();move(t,el)}
+    else if(at&&Math.hypot(t.clientX-at.clientX,t.clientY-at.clientY)>8){stop();at=null}},{passive:false});
+  el.addEventListener('touchend',e=>{if(from!==null){e.preventDefault();end()}else if(timer)clear();stop();at=null});
+  el.addEventListener('touchcancel',()=>{stop();at=null;from=null;paint()});
+}
+const base=paintGame;
+paintGame=function(){base.apply(this,arguments);const el=document.getElementById('gboard');if(!el)return;
+  if(!el.dataset.draw){el.dataset.draw=1;bind(el)}paint()};
+if(CUR&&document.getElementById('gboard'))paintGame();
+})();</script>
 </body>
 </html>
