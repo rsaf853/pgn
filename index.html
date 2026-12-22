@@ -739,7 +739,7 @@ async function bannerView(){
     if(error)document.getElementById('bmst').textContent=error.message;else bannerView()};
   const sv=document.getElementById('bfsave');
   if(sv)sv.onclick=async()=>{const{error}=await sb.from('banners').insert({image_url:document.getElementById('bfi').value.trim(),link_url:document.getElementById('bfl').value.trim(),name:document.getElementById('bfn').value.trim()});
-    if(error)document.getElementById('bfst').textContent=error.message+' (banners.sql을 먼저 실행해 주세요)';else bannerView()};
+    if(error){document.getElementById('bfst').textContent=error.message;alert(error.message)}else bannerView()};
 }
 
 /* ---------- links without <a href>: the browser shows no URL on hover ---------- */
