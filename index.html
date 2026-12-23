@@ -1411,11 +1411,13 @@ main:has(.blay) #themeBtn,main:has(.blay) #themeSlot{display:none!important}</st
 @supports selector(::-webkit-scrollbar){
   ::-webkit-scrollbar{width:4px;height:4px}
   ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
-  ::-webkit-scrollbar-thumb{background:var(--fg);border-radius:0}
+  ::-webkit-scrollbar-thumb{background:transparent;border-radius:0}
+  .scrolling::-webkit-scrollbar-thumb{background:var(--fg)}
   ::-webkit-scrollbar-button{display:none}
 }
 @supports not selector(::-webkit-scrollbar){
-  *{scrollbar-width:thin;scrollbar-color:var(--fg) transparent}
+  *{scrollbar-width:thin;scrollbar-color:transparent transparent}
+  .scrolling{scrollbar-color:var(--fg) transparent}
 }
 </style>
 <script>(()=>{
@@ -1431,5 +1433,13 @@ addEventListener('wheel',e=>{
 },{passive:false});
 })();</script>
 <style>.mr .m .gl{margin-left:4px;font:800 .98em var(--sans);color:var(--mut);opacity:.75}main .glpick{display:flex;gap:4px;margin:8px 0 0}main .glpick button{flex:1;text-align:center;padding:3px 0;border:1px solid var(--line);font:600 12px var(--sans);color:var(--mut)}main .glpick button.on{border-color:var(--fg);color:var(--fg)}</style>
+<script>(()=>{ /* 스크롤하는 동안에만 스크롤바 보이기 */
+const t=new WeakMap();
+addEventListener('scroll',e=>{
+  const el=e.target===document?document.documentElement:e.target;
+  el.classList.add('scrolling');clearTimeout(t.get(el));
+  t.set(el,setTimeout(()=>el.classList.remove('scrolling'),700));
+},{capture:true,passive:true});
+})();</script>
 </body>
 </html>
