@@ -582,12 +582,15 @@ function cachedGames(){
 }
 async function loadNotes(){
   if(demo)return;
-  NOTES={};
-  if(!sb)return;
+  if(!sb){NOTES={};return}
   const{data,error}=await sb.from('pgn_notes').select('game_id,note,comments');
   if(error){NOTES={__err:error.message};return}
-  for(const row of data||[])NOTES[row.game_id]={note:row.note||'',comments:row.comments||{}};
+  const next={};
+  for(const row of data||[])next[row.game_id]={note:row.note||'',comments:row.comments||{}};
+  NOTES=next;keepNotes();
 }
+/* 지난번 노트를 브라우저에 저장해 두고 먼저 보여주기 */
+function keepNotes(){try{localStorage.setItem('pgn-notes-v1',JSON.stringify(NOTES))}catch(e){}}
 async function loadHidden(){
   if(demo)return;
   HIDDEN=new Set();
@@ -617,6 +620,7 @@ async function saveNote(gameId){
   const n=NOTES[gameId]||{note:'',comments:{}};
   const{error}=await sb.from('pgn_notes').upsert({game_id:gameId,note:n.note,comments:n.comments,updated_at:new Date().toISOString()});
   if(el)el.textContent=error?('Save failed: '+error.message):'Saved';
+  if(!error)keepNotes();
 }
 
 /* ---------- list view ---------- */
@@ -1125,10 +1129,13 @@ addEventListener('hashchange',route);
         if(!USER)EM=false;sync();
         await loadNotes();route();});}
     sync();
-    if(cachedGames()){await loadHidden();route();window.introDone?.()}
+    let saved=false;
+    if(!demo)try{const n=JSON.parse(localStorage.getItem('pgn-notes-v1'));if(n){NOTES=n;saved=true}}catch(e){}
+    const notesReady=loadNotes(); /* 대국을 받는 동안 노트도 같이 받기 */
+    if(cachedGames()){await Promise.all([loadHidden(),saved?null:notesReady]);route();window.introDone?.()}
     await loadGames();
     await loadHidden();
-    await loadNotes();
+    await notesReady;
     route();
     window.introDone?.();
     /* new games appear on their own: re-check Lichess every minute
