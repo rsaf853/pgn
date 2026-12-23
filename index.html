@@ -21,6 +21,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.55 var(--sans);letter-spacing:-.025em;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--fg);color:var(--bg)}
 a{color:inherit;text-underline-offset:3px}
+a[data-go]{cursor:pointer}
 button,input,textarea,select{font:inherit;letter-spacing:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
@@ -733,7 +734,7 @@ function listView(){
   const nums=[];for(let n=1;n<=pages;n++){if(n===1||n===pages||Math.abs(n-PAGE)<=1)nums.push(n);else if(nums[nums.length-1]!=='…')nums.push('…')}
   const pager=pages>1?`<nav class="pager"><span>${PAGE} <i>/ ${pages}</i></span><span class="nv">${PAGE>1?`<button data-page="${PAGE-1}">Prev</button>`:''}${PAGE<pages?`<button data-page="${PAGE+1}">Next</button>`:''}</span></nav>`:'<nav class="pager"><span>1 <i>/ 1</i></span></nav>';
   app.innerHTML=`
-  <div class="titlerow"><h1 class="title"><a class="kw" href="https://e4e5.uk/" target="_blank" rel="noopener" aria-label="King’s — e4e5.uk">Queen’s</a> <button type="button" class="pzw" data-href="#/puzzle" aria-label="Gambit — puzzle"><i style="--i:0">G</i><i style="--i:1" data-c="a">a</i><i style="--i:2">m</i><i style="--i:3" data-c="b">b</i><i style="--i:4">i</i><i style="--i:5" data-c="t">t</i></button><br>${gambitBtn('Declined','Accepted?','#/banners')}</h1>
+  <div class="titlerow"><h1 class="title"><a class="kw" tabindex="0" role="link" data-go="https://e4e5.uk/" target="_blank" rel="noopener" aria-label="King’s — e4e5.uk">Queen’s</a> <button type="button" class="pzw" data-href="#/puzzle" aria-label="Gambit — puzzle"><i style="--i:0">G</i><i style="--i:1" data-c="a">a</i><i style="--i:2">m</i><i style="--i:3" data-c="b">b</i><i style="--i:4">i</i><i style="--i:5" data-c="t">t</i></button><br>${gambitBtn('Declined','Accepted?','#/banners')}</h1>
   <div class="titletools"><span id="admSlot"></span></div></div>
   <div class="sayrow"><div class="say" id="filterBar">${(()=>{
     const sp=['all',...speeds],sv=vis.filter(g=>FILTER.speed==='all'||g.speed===FILTER.speed);
@@ -887,7 +888,7 @@ async function bannerView(){
   const myLink=mine.url?prettyUrl(mine.url):'';
   const myBox=mine.src||mine.title||mine.sub||mine.url?`<div class="bk-mine">${mine.src?`<img src="${esc(mine.src)}" alt="" ${fitCss(mine)}>`:''}${mine.title?`<div class="bk-ink">${esc(mine.title)}</div>`:''}${mine.sub?`<div class="bk-line"><span>${esc(mine.sub)}</span></div>`:''}${line(mine.src,'image')}${line(mine.src2,'image 2',mine.src)}${line(myLink,'link')}</div>`:'';
   const card=(r,n)=>{const link=prettyUrl(r.link_url).replace(/^https?:\/\//,''),name=r.name||link;
-    return `<div class="bk-card"><a href="${esc(r.link_url||'#')}" target="_blank" rel="noopener"><div class="bk-name"><i class="${n%2?'b':''}"></i><b>${esc(name)}</b></div><div class="bk-url">${esc(r.sub||link)}</div><div class="bk-pic"><img src="${esc(r.image_url)}" alt="" ${fitCss(r)}><span><em>${esc(link)}</em></span></div></a>${EM?`<div class="bk-adm"><button type="button" class="bedit" data-mid="${esc(r.id)}" data-mv="-1"${n?'':' disabled'}>← Move up</button><button type="button" class="bedit" data-mid="${esc(r.id)}" data-mv="1"${n<rows.length-1?'':' disabled'}>Move down →</button><button type="button" class="bedit" data-id="${esc(r.id)}">edit</button><button type="button" class="bedit" data-del="${esc(r.id)}">remove</button></div>`:''}</div>`};
+    return `<div class="bk-card"><a tabindex="0" role="link" data-go="${esc(r.link_url||'#')}" target="_blank" rel="noopener"><div class="bk-name"><i class="${n%2?'b':''}"></i><b>${esc(name)}</b></div><div class="bk-url">${esc(r.sub||link)}</div><div class="bk-pic"><img src="${esc(r.image_url)}" alt="" ${fitCss(r)}><span><em>${esc(link)}</em></span></div></a>${EM?`<div class="bk-adm"><button type="button" class="bedit" data-mid="${esc(r.id)}" data-mv="-1"${n?'':' disabled'}>← Move up</button><button type="button" class="bedit" data-mid="${esc(r.id)}" data-mv="1"${n<rows.length-1?'':' disabled'}>Move down →</button><button type="button" class="bedit" data-id="${esc(r.id)}">edit</button><button type="button" class="bedit" data-del="${esc(r.id)}">remove</button></div>`:''}</div>`};
   app.innerHTML=`
   <div class="titlerow"><h1 class="title">Queen’s Gambit<br>${gambitBtn('Accepted','Declined?','#/')}</h1>
   <div class="titletools"><span id="themeSlot"></span><span id="admSlot"></span>${EM?`<button type="button" class="btn" id="bfopen">+ Add banner</button>`:''}</div></div>
@@ -928,6 +929,12 @@ app.addEventListener('click',follow);
 app.addEventListener('auxclick',e=>{if(e.button===1)follow(e)});
 app.addEventListener('mousedown',e=>{if(e.button===1&&e.target.closest('[data-href]'))e.preventDefault()});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('div[data-href]'))follow(e)});
+/* external links too: href only exists while pressing, so no status-bar URL on hover */
+const goOn=e=>{const a=e.target.closest&&e.target.closest('a[data-go]');if(a)a.href=a.dataset.go};
+const goOff=e=>{const a=e.target.closest&&e.target.closest('a[data-go]');if(a)setTimeout(()=>a.removeAttribute('href'),0)};
+document.addEventListener('pointerdown',goOn,true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter')goOn(e)},true);
+['click','auxclick','contextmenu','focusout'].forEach(t=>document.addEventListener(t,goOff,true));
 
 /* ---------- game view ---------- */
 const figHtml=(x,c)=>{const m=/^[NBRQK]/.exec(x);return m?`<svg class="bnpc gp ${c||'w'}" viewBox="0 0 40 40" aria-hidden="true"><use href="#bn${m[0]}"/></svg>`+esc(x.slice(1)):esc(x)};
