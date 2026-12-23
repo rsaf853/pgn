@@ -877,7 +877,7 @@ function setAdj(p,src,o){
 async function bannerView(){
   rescueTheme();CUR=null;app.style.minHeight='';
   if(!app.querySelector('.blay')){
-    app.innerHTML=`<div class="titlerow"><h1 class="title"><a class="kw" href="https://e4e5.uk/" target="_blank" rel="noopener" aria-label="King’s — e4e5.uk">Queen’s</a> Gambit<br>${gambitBtn('Accepted','Declined?','#/')}</h1></div><p style="color:var(--mut)">Waiting for the next move…</p>`;
+    app.innerHTML=`<div class="titlerow"><h1 class="title">Queen’s Gambit<br>${gambitBtn('Accepted','Declined?','#/')}</h1></div><p style="color:var(--mut)">Waiting for the next move…</p>`;
     setupGambit();}
   const store=await banLoad(),mine=store.mine||{},rows=store.list||[];
   if(location.hash!=='#/banners')return;
@@ -889,7 +889,7 @@ async function bannerView(){
   const card=(r,n)=>{const link=prettyUrl(r.link_url).replace(/^https?:\/\//,''),name=r.name||link;
     return `<div class="bk-card"><a href="${esc(r.link_url||'#')}" target="_blank" rel="noopener"><div class="bk-name"><i class="${n%2?'b':''}"></i><b>${esc(name)}</b></div><div class="bk-url">${esc(r.sub||link)}</div><div class="bk-pic"><img src="${esc(r.image_url)}" alt="" ${fitCss(r)}><span><em>${esc(link)}</em></span></div></a>${EM?`<div class="bk-adm"><button type="button" class="bedit" data-mid="${esc(r.id)}" data-mv="-1"${n?'':' disabled'}>← Move up</button><button type="button" class="bedit" data-mid="${esc(r.id)}" data-mv="1"${n<rows.length-1?'':' disabled'}>Move down →</button><button type="button" class="bedit" data-id="${esc(r.id)}">edit</button><button type="button" class="bedit" data-del="${esc(r.id)}">remove</button></div>`:''}</div>`};
   app.innerHTML=`
-  <div class="titlerow"><h1 class="title"><a class="kw" href="https://e4e5.uk/" target="_blank" rel="noopener" aria-label="King’s — e4e5.uk">Queen’s</a> Gambit<br>${gambitBtn('Accepted','Declined?','#/')}</h1>
+  <div class="titlerow"><h1 class="title">Queen’s Gambit<br>${gambitBtn('Accepted','Declined?','#/')}</h1>
   <div class="titletools"><span id="themeSlot"></span><span id="admSlot"></span>${EM?`<button type="button" class="btn" id="bfopen">+ Add banner</button>`:''}</div></div>
   <div class="blay">
     <aside class="bmine">${myBox}${EM?`<div class="bform" style="margin-top:20px"><b>Edit my banner</b><label>TITLE</label><input id="bmt" value="${esc(mine.title||'')}"><label>SUBTITLE</label><input id="bmsub" value="${esc(mine.sub||'')}"><label>IMAGE</label><input id="bmi" value="${esc(mine.src||'')}"><label class="bup">Upload from file<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-for="bmi" hidden></label>${adjHtml('bm')}<label>IMAGE 2</label><input id="bmi2" value="${esc(mine.src2||'')}"><label class="bup">Upload from file<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-for="bmi2" hidden></label><label>LINK</label><input id="bml" value="${esc(mine.url||'')}"><button type="button" class="btn pri" id="bmsave" style="margin-top:16px">SAVE</button><p class="st" id="bmst"></p></div>`:''}</aside>
