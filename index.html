@@ -334,7 +334,7 @@ function step(){if(n==M.length)return setup();const f=M[n].charCodeAt(0)-97,r=M[
 function draw(){
  if(!el.isConnected)return;
  const d=devicePixelRatio,W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);g.lineJoin='round';
- S=Math.min(W/12,H/10)*zoom;cx=W/2;cy=H/2+S*.1;if(!drag)yaw+=.0025;
+ S=Math.min(W/12,H/10)*zoom;cx=W/2;cy=H/2-S*.6;if(!drag)yaw+=.0025;
  const E=4.25,q=[[-E,-E],[E,-E],[E,E],[-E,E]];
  q.forEach((a,i)=>{const b=q[(i+1)%4];if(pr((a[0]+b[0])/2,(a[1]+b[1])/2)[2]>E*E/(CAM*Math.cos(pitch)))poly([pr(...a),pr(...b),pr(...b,-.45),pr(...a,-.45)],'#000')});
  poly(q.map(a=>pr(...a)),'#fff');
