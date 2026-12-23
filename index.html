@@ -596,7 +596,7 @@ function puzzleView(next){
     const draw=()=>{root.innerHTML=boardHtml(b,{flip:!white,coords:true,last});if(sel>=0)sq(sel).classList.add('lm','to');
       let h='';for(let i=0;i<san.length||i===san.length&&k<sol.length;i+=2){const c=(j,col)=>`<span class="m${j===san.length-1?' cur':''}"><em class="mt">${san[j]?figHtml(san[j],col):j===san.length&&k<sol.length?'?':''}</em></span>`;
         h+=`<div class="mr"><span class="n">${i/2+1}</span>${c(i,'w')}${c(i+1,'k')}</div>`}
-      const m=$('#pzm');m.innerHTML=h;m.scrollTop=m.scrollHeight-Math.floor(m.clientHeight/30)*30};
+      const m=$('#pzm');m.innerHTML=h;const toEnd=()=>{m.scrollTop=m.scrollHeight-Math.floor(m.clientHeight/30)*30};toEnd();requestAnimationFrame(toEnd)};
     const move=u=>{const f=pzSq(u.slice(0,2)),t=pzSq(u.slice(2,4));san.push(pzSan(b,u,isMate&&k===sol.length-1));b=pzApply(b,u);last=[f,t];k++};
     const reset=()=>{run++;b=start.slice();san=G.M.slice();k=0;sel=-1;wait=false;$('#pzs').textContent='Find the best move.';const n=G.P.length;last=n>1?lastSq(G,n-1):[];$('#pzr').textContent='·';draw()};
     $('#pzt').innerHTML=`<i class="${white?'':'b'}"></i>${white?'White':'Black'} <span>to move</span>`;
@@ -1390,7 +1390,7 @@ main .pzg .g3opn{font-size:clamp(34px,6vw,45px);line-height:1} /* 메인 타이�
  .pzg .gboard{width:100%}
  .pzg .g3moves{contain:size;height:calc(var(--H) - 122px)}
 }
-@media(max-width:900px){.pzg{display:flex;flex-direction:column;gap:14px}.pzg .g3moves{contain:none}.pzg .g3moves .pz-mv{flex:none;height:240px}}
+@media(max-width:900px){.pzg{display:flex;flex-direction:column;gap:14px}.pzg .g3moves{contain:none}.pzg .g3moves .pz-mv{flex:none;height:242px}}
 </style>
 <style>
 /* 기보 페이지 3칸형: 오프닝 | 판 | 수순 */
@@ -1423,7 +1423,7 @@ main .g3opn{margin:0;font:800 clamp(30px,17cqw,52px)/1.04 var(--sans);letter-spa
 .g3 .mr,.pzg .mr{grid-template-columns:28px 1fr 1fr;height:30px}
 .g3 .mr .n,.pzg .mr .n{font-size:10.5px;padding:0}
 .g3 .mr .m,.pzg .mr .m{font-size:13.5px;line-height:28px;padding:0 8px;min-height:0;white-space:nowrap}
-.pzg .pz-mv{border-top:1px solid var(--fg);scroll-snap-type:y proximity}
+.pzg .pz-mv{border-top:1px solid var(--fg);scroll-snap-type:y proximity;flex:none;height:calc(round(down,100% - 2px,30px) + 2px)}
 .pzg .mr{scroll-snap-align:start}
 @media(min-width:901px){
  body>main:has(.g3){max-width:calc(max(320px,min(100vh - 270px,100vw - 640px)) + 702px);padding:34px 36px 38px}
