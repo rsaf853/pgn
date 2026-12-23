@@ -137,7 +137,7 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 .mr .m{padding:6px 10px;font:600 13px var(--sans);min-height:30px;border:1px solid transparent;position:relative;text-align:left}
 .mr button.m:hover{background:var(--hl)}
 .mr .m.cur{border-color:var(--fg);background:var(--hl)}
-.mr .m.has::after{content:"";position:absolute;right:4px;top:4px;width:4px;height:4px;background:currentColor}
+.mr .m .mt{font-style:normal;display:inline-block;line-height:1.15}.mr .m.has .mt{border-bottom:2px dotted currentColor}
 .mr .gp{display:inline-block;width:1em;height:1em;vertical-align:-.14em;margin-right:2px;fill:var(--pf);stroke:var(--ps);stroke-width:1.6;stroke-linejoin:round;overflow:visible}
 .pz-a{display:inline-block;margin-top:10px;color:var(--mut);font:500 10px var(--sans);letter-spacing:.06em;text-decoration:none;text-transform:uppercase}
 .pz-a:hover{color:var(--fg);text-decoration:underline}
@@ -583,7 +583,7 @@ function cachedGames(){
 async function loadNotes(){
   if(demo)return;
   NOTES={};
-  if(!sb||!USER)return;
+  if(!sb)return;
   const{data,error}=await sb.from('pgn_notes').select('game_id,note,comments');
   if(error){NOTES={__err:error.message};return}
   for(const row of data||[])NOTES[row.game_id]={note:row.note||'',comments:row.comments||{}};
@@ -612,11 +612,11 @@ async function toggleHidden(gameId){
 }
 async function saveNote(gameId){
   const el=$('#savedMsg');
-  if(demo){if(el)el.textContent='Saved · only you can see this';return}
+  if(demo){if(el)el.textContent='Saved';return}
   if(el)el.textContent='Saving…';
   const n=NOTES[gameId]||{note:'',comments:{}};
   const{error}=await sb.from('pgn_notes').upsert({game_id:gameId,note:n.note,comments:n.comments,updated_at:new Date().toISOString()});
-  if(el)el.textContent=error?('Save failed: '+error.message):'Saved · only you can see this';
+  if(el)el.textContent=error?('Save failed: '+error.message):'Saved';
 }
 
 /* ---------- list view ---------- */
@@ -636,7 +636,7 @@ function filtered(){
 function cardHtml(g,i){
   const finalPly=g.G.M.length,flip=sideName(g,'white')!==NAMES.a;
   const w=g.players.white,b=g.players.black;
-  const hasNote=USER&&NOTES[g.id]&&(NOTES[g.id].note||Object.keys(NOTES[g.id].comments||{}).length);
+  const hasNote=NOTES[g.id]&&(NOTES[g.id].note||Object.keys(NOTES[g.id].comments||{}).some(k=>/^\d+$/.test(k)));
   const hid=HIDDEN.has(g.id);
   return `<div class="card${hid?' is-hidden':''}${ANIMATE?' rise':''}" ${ANIMATE?`style="animation-delay:${(i||0)*0.07}s"`:``} role="link" tabindex="0" data-href="#/game/${esc(g.id)}">
     ${EM?`<span class="hidebtn" role="button" data-hide="${esc(g.id)}">${hid?'Show':'Hide'}</span>`:''}
@@ -881,8 +881,8 @@ function gameView(id){
         <p class="g3info">${esc(cap(g.speed||''))} ${clockWord(g)} · ${g.rated?'Rated':'Casual'}${g.variant&&g.variant!=='standard'?' · '+esc(cap(g.variant)):''} · ${esc(statusWord(g.status))} · ${Math.ceil(g.G.M.length/2)} moves</p>
       </div>
       <div class="g3note">
-      ${USER?`<div class="panel">
-        <h2>Note · only you</h2>
+      ${USER||note.note?`<div class="panel">
+        <h2>Note</h2>
         ${NOTES.__err?`<p class="locked-note">Notes table is not set up yet (${esc(NOTES.__err)}). Run <b>supabase.sql</b> from the repo once in the Supabase SQL editor.</p>`
           :EM?`<textarea id="noteBox" placeholder="What happened in this game…">${esc(note.note)}</textarea><div class="saved" id="savedMsg"></div>`
           :note.note?`<p class="note-ro">${esc(note.note)}</p>`
@@ -962,8 +962,8 @@ function paintGame(){
   let mh='';
   for(let i=0;i<g.G.M.length;i+=2){
     mh+=`<div class="mr"><span class="n">${i/2+1}</span>`+
-      `<button data-ply="${i+1}" class="m${ply===i+1?' cur':''}${USER&&comments[i+1]?' has':''}">${figHtml(g.G.M[i],'w')}</button>`+
-      (g.G.M[i+1]?`<button data-ply="${i+2}" class="m${ply===i+2?' cur':''}${USER&&comments[i+2]?' has':''}">${figHtml(g.G.M[i+1],'k')}</button>`:'<span class="m"></span>')+
+      `<button data-ply="${i+1}" class="m${ply===i+1?' cur':''}${comments[i+1]?' has':''}"><em class="mt">${figHtml(g.G.M[i],'w')}</em>${glyph(comments,i+1)}</button>`+
+      (g.G.M[i+1]?`<button data-ply="${i+2}" class="m${ply===i+2?' cur':''}${comments[i+2]?' has':''}"><em class="mt">${figHtml(g.G.M[i+1],'k')}</em>${glyph(comments,i+2)}</button>`:'<span class="m"></span>')+
       '</div>';
   }
   mh+=`<div class="mr"><span class="n"></span><span class="m"><b>${g.res.score}</b></span><span class="m"></span></div>`;
@@ -973,26 +973,33 @@ function paintGame(){
   if(on){const r=on.getBoundingClientRect().top-mv.getBoundingClientRect().top;if(r<0||r>mv.clientHeight-on.offsetHeight)mv.scrollTop+=r-mv.clientHeight/2}
   /* comment panel for current move */
   const cp=$('#commentPanel');
-  cp.hidden=!USER;
-  if(!USER){cp.innerHTML=''}
-  else if(ply<1){cp.innerHTML=EM?`<h2>Move comments · only you</h2><p class="locked-note">Step to a move, then leave a short comment on it here.</p>`:'';cp.hidden=!EM}
+  cp.hidden=false;
+  if(ply<1){cp.innerHTML=EM?`<h2>Move comments</h2><p class="locked-note">Step to a move, then leave a short comment on it here.</p>`:'';cp.hidden=!EM}
   else if(!EM){cp.innerHTML=comments[ply]?`<h2>${esc(moveLabel(ply))}</h2><p class="note-ro">${esc(comments[ply])}</p>`:'';cp.hidden=!comments[ply]}
   else{
     cp.innerHTML=`<h2>Comment on ${esc(moveLabel(ply))}</h2>
       <input type="text" id="commentBox" maxlength="240" placeholder="A word or two…" value="${esc(comments[ply]||'')}">
-      <div class="saved" id="commentSaved">${comments[ply]?'Saved · only you can see this':''}</div>`;
+      <div class="saved" id="commentSaved">${comments[ply]?'Saved':''}</div>`;
+    cp.insertAdjacentHTML('beforeend',`<div class="glpick">${GLYPHS.map(x=>`<button type="button" data-gl="${x}" class="${comments['g'+ply]===x?'on':''}">${x}</button>`).join('')}</div>`);
+    cp.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>{
+      const c=(NOTES[g.id]||=({note:'',comments:{}})).comments;
+      if(c['g'+ply]===b.dataset.gl)delete c['g'+ply];else c['g'+ply]=b.dataset.gl;
+      paintGame();saveNote(g.id);
+    });
     const box=$('#commentBox');let t;
     box.addEventListener('input',()=>{
       if(!NOTES[g.id])NOTES[g.id]={note:'',comments:{}};
       if(box.value.trim())NOTES[g.id].comments[ply]=box.value;else delete NOTES[g.id].comments[ply];
       $('#commentSaved').textContent='…';
       clearTimeout(t);t=setTimeout(async()=>{await saveNote(g.id);
-        const cs=$('#commentSaved');if(cs)cs.textContent=box.value.trim()?'Saved · only you can see this':'';
+        const cs=$('#commentSaved');if(cs)cs.textContent=box.value.trim()?'Saved':'';
         paintMovesOnly();},700);
     });
   }
   paintCommentList();
 }
+const GLYPHS=['!!','!','!?','?!','?','??'];
+const glyph=(c,p)=>GLYPHS.includes(c['g'+p])?`<small class="gl">${c['g'+p]}</small>`:'';
 function paintMovesOnly(){ /* refresh dots without stealing focus from the comment box */
   const{g,ply}=CUR,comments=(NOTES[g.id]||{}).comments||{};
   document.querySelectorAll('#moves [data-ply]').forEach(b=>{
@@ -1003,7 +1010,7 @@ function paintMovesOnly(){ /* refresh dots without stealing focus from the comme
 function paintCommentList(){
   const ul=$('#commentList');if(!ul||!CUR)return;
   const comments=(NOTES[CUR.g.id]||{}).comments||{};
-  const keys=Object.keys(comments).map(Number).sort((a,b)=>a-b);
+  const keys=Object.keys(comments).filter(k=>/^\d+$/.test(k)).map(Number).sort((a,b)=>a-b);
   ul.innerHTML=keys.length?keys.map(k=>{
     const lbl=(k%2?((k+1)/2)+'. ':(k/2)+'… ')+CUR.g.G.M[k-1];
     return `<li><button data-ply="${k}">${esc(lbl)}</button> <span>${esc(comments[k])}</span></li>`;
@@ -1423,5 +1430,6 @@ addEventListener('wheel',e=>{
   if(Math.abs(sum)>=40){goPly(CUR.ply+Math.sign(sum));sum=0}
 },{passive:false});
 })();</script>
+<style>.mr .m .gl{margin-left:4px;font:800 .98em var(--sans);color:var(--mut);opacity:.75}main .glpick{display:flex;gap:4px;margin:8px 0 0}main .glpick button{flex:1;text-align:center;padding:3px 0;border:1px solid var(--line);font:600 12px var(--sans);color:var(--mut)}main .glpick button.on{border-color:var(--fg);color:var(--fg)}</style>
 </body>
 </html>
