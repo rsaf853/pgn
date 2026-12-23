@@ -1448,5 +1448,13 @@ addEventListener('scroll',e=>{
   t.set(el,setTimeout(()=>el.classList.remove('scrolling'),700));
 },{capture:true,passive:true});
 })();</script>
+<style>/* 인트로 전환: 판으로 줌 */
+#intro{transition:opacity .55s .25s}
+#intro canvas{transform-origin:50% 50%;transition:transform .85s cubic-bezier(.6,0,.3,1),opacity .6s .2s}
+#intro.go{opacity:0}
+#intro.go .col{transform:none;transition:none}
+#intro.go>canvas{transform:scale(2.4);opacity:0;transition:transform .85s cubic-bezier(.6,0,.3,1),opacity .6s .2s}
+@media (prefers-reduced-motion:reduce){#intro.go>canvas{transform:none}}
+</style>
 </body>
 </html>
