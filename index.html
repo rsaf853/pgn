@@ -1624,7 +1624,7 @@ main h1.title .gambit.slot:is(:hover,:focus-visible,.on):not(.wait) i{color:var(
 <style>
 /* 글자 옆이 잘리지 않게: 칸은 위아래만 자르고, 검은 채움은 모든 글자 뒤에 */
 main h1.title .gambit.slot{isolation:isolate}
-main h1.title .gambit.slot>span{overflow:visible;clip-path:inset(0 -.2em);isolation:auto}
+main h1.title .gambit.slot>span{overflow-x:visible;overflow-y:clip;isolation:auto}
 </style>
 <style>
 /* 관리자(로그인) 외에는 선택·길게 눌러 저장·드래그 막기 */
