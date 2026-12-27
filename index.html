@@ -810,8 +810,7 @@ async function bannerView(){
     pics.forEach(i=>i.getAnimations().forEach(a=>a.cancel()));
     app.querySelector('.blay').classList.toggle('bk-small',BSMALL);
     if(!matchMedia('(prefers-reduced-motion:reduce)').matches)pics.map(i=>i.getBoundingClientRect().height).forEach((to,n)=>
-      {const h=(v,d,o)=>({height:v+'px',aspectRatio:'auto',transform:'perspective(600px) rotateX('+d+'deg)',...o});
-      pics[n].animate([h(from[n],0),h(from[n],90,{offset:.5}),h(to,-90,{offset:.5}),h(to,0)],{duration:560,delay:Math.min(n,8)*100,easing:'ease-in-out',fill:'backwards'})}); /* 차례로 뒤집기 */
+      pics[n].animate([{height:from[n]+'px',aspectRatio:'auto'},{height:to+'px',aspectRatio:'auto'}],{duration:600,delay:Math.min(n,8)*70,easing:'cubic-bezier(.3,1.8,.5,1)',fill:'backwards'})); /* 튕기기 */
     app.querySelectorAll('[data-sz]').forEach(x=>x.setAttribute('aria-pressed',String(!!x.dataset.sz===BSMALL)));});
   app.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{b.textContent=await copyText(b.dataset.copy)?'copied':'failed';setTimeout(()=>b.textContent='copy',1200)});
   const val=id=>document.getElementById(id).value.trim();
@@ -1393,6 +1392,7 @@ main .bsz button[aria-pressed="true"]{background:var(--fg)}
 .bsz button::after{content:"";position:absolute;inset:-15px 0 -8px}
 .bsz button:first-child::after{left:-15px}.bsz button:last-child::after{right:-15px}
 main .blay.bk-small .bk-pic img{width:100%;height:auto;aspect-ratio:5/1}
+@media(max-width:900px){.bsz{position:static;justify-content:flex-end;margin-bottom:8px}}
 .adj img{display:block;width:100%;aspect-ratio:10/3;border:1px solid var(--fg);margin-top:8px}
 .adj img[hidden]{display:none}
 #bfpv,#bfpv2{width:218px;max-width:100%}
