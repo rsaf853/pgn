@@ -261,6 +261,7 @@ html,body{cursor:var(--cur)}:where(a[href],button:not(:disabled),summary,[role=b
 const el=document.getElementById('intro');
 try{if(sessionStorage.getItem('pgn-intro')){el.remove();return}}catch(e){}
 try{const t=sessionStorage.getItem('pgn-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+if(/^#\/./.test(location.hash)){el.remove();return} /* #/... 링크로 바로 들어오면 인트로 생략 */
 const frame=el.querySelector('iframe');
 addEventListener('message',function done(e){if(e.data!=='pgn-enter')return;
  removeEventListener('message',done);try{sessionStorage.setItem('pgn-intro','1')}catch(e){}
