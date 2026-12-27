@@ -772,12 +772,13 @@ function prettyUrl(u){
 }
 /* 배너 맞춤: 전체 보이기 / 보이는 위치 */
 const fitCss=o=>`style="object-fit:${o.fit==='contain'?'contain':'cover'};object-position:${Number(o.x??50)}% ${Number(o.y??50)}%"`;
-const adjHtml=p=>`<div class="adj"><img id="${p}pv" alt="" hidden><label><input type="checkbox" id="${p}fit"> Show whole image (no crop)</label><label>Horizontal <input type="range" id="${p}x"></label><label>Vertical <input type="range" id="${p}y"></label></div>`;
+const adjHtml=p=>`<div class="adj">${p==='bf'?'<small>SMALL</small><img id="bfpv2" class="sm" alt="" hidden><small>LARGE</small>':''}<img id="${p}pv" alt="" hidden><label><input type="checkbox" id="${p}fit"> Show whole image (no crop)</label><label>Horizontal <input type="range" id="${p}x"></label><label>Vertical <input type="range" id="${p}y"></label></div>`;
 const getAdj=p=>({fit:$('#'+p+'fit').checked?'contain':'cover',x:+$('#'+p+'x').value,y:+$('#'+p+'y').value});
 function setAdj(p,src,o){
   const inp=$('#'+src),img=$('#'+p+'pv');if(!inp||!img)return;
   $('#'+p+'fit').checked=o.fit==='contain';$('#'+p+'x').value=o.x??50;$('#'+p+'y').value=o.y??50;
-  const draw=()=>{const u=inp.value.trim(),a=getAdj(p);img.hidden=!u;if(u&&img.getAttribute('src')!==u)img.src=u;img.style.objectFit=a.fit;img.style.objectPosition=a.x+'% '+a.y+'%'};
+  const draw=()=>{const u=inp.value.trim(),a=getAdj(p);img.hidden=!u;if(u&&img.getAttribute('src')!==u)img.src=u;img.style.objectFit=a.fit;img.style.objectPosition=a.x+'% '+a.y+'%';
+    const sm=$('#'+p+'pv2');if(sm){sm.hidden=!u;if(u&&sm.getAttribute('src')!==u)sm.src=u;sm.style.cssText=img.style.cssText}};
   inp.oninput=draw;['fit','x','y'].forEach(k=>$('#'+p+k).oninput=draw);draw();
 }
 let BSMALL=true; /* 배너 크기: 기본 200×40 */
@@ -804,8 +805,12 @@ async function bannerView(){
     ${EM?`<div class="bform" id="bfadd" hidden><b>Add banner</b><label>① IMAGE</label><input id="bfi" placeholder="Image URL"><label class="bup">Upload from file<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-for="bfi" hidden></label>${adjHtml('bf')}<label>② LINK</label><input id="bfl" placeholder="https://…"><label>③ NAME · EMPTY = DOMAIN</label><input id="bfn"><label>④ SUBTITLE · OPTIONAL</label><input id="bfs"><button type="button" class="btn pri" id="bfsave" style="margin-top:16px">SAVE</button><p class="st" id="bfst"></p></div>`:''}
     </section></div>`;
   placeTheme();setupGambit();
-  app.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{BSMALL=!!b.dataset.sz;
+  app.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{const next=!!b.dataset.sz;if(next===BSMALL)return;BSMALL=next;
+    const pics=[...app.querySelectorAll('.bk-pic img')],from=pics.map(i=>i.getBoundingClientRect().height);
+    pics.forEach(i=>i.getAnimations().forEach(a=>a.cancel()));
     app.querySelector('.blay').classList.toggle('bk-small',BSMALL);
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)pics.map(i=>i.getBoundingClientRect().height).forEach((to,n)=>
+      pics[n].animate([{height:from[n]+'px',aspectRatio:'auto'},{height:to+'px',aspectRatio:'auto'}],{duration:500,delay:Math.min(n,8)*110,easing:'cubic-bezier(.6,0,.2,1)',fill:'backwards'})); /* 차례로 늘어나기 */
     app.querySelectorAll('[data-sz]').forEach(x=>x.setAttribute('aria-pressed',String(!!x.dataset.sz===BSMALL)));});
   app.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{b.textContent=await copyText(b.dataset.copy)?'copied':'failed';setTimeout(()=>b.textContent='copy',1200)});
   const val=id=>document.getElementById(id).value.trim();
@@ -1389,6 +1394,9 @@ main .bsz button[aria-pressed="true"]{background:var(--fg)}
 main .blay.bk-small .bk-pic img{width:100%;height:auto;aspect-ratio:5/1}
 .adj img{display:block;width:100%;aspect-ratio:10/3;border:1px solid var(--fg);margin-top:8px}
 .adj img[hidden]{display:none}
+#bfpv,#bfpv2{width:218px;max-width:100%}
+#bfpv2.sm{aspect-ratio:5/1}
+.adj small{display:block;margin-top:8px}
 .adj label{display:flex;align-items:center;gap:8px;margin-top:8px}
 .adj input[type=checkbox]{width:auto;margin:0}
 .adj input[type=range]{flex:1;min-width:0;padding:0;border:0;accent-color:var(--fg)}
