@@ -780,6 +780,7 @@ function setAdj(p,src,o){
   const draw=()=>{const u=inp.value.trim(),a=getAdj(p);img.hidden=!u;if(u&&img.getAttribute('src')!==u)img.src=u;img.style.objectFit=a.fit;img.style.objectPosition=a.x+'% '+a.y+'%'};
   inp.oninput=draw;['fit','x','y'].forEach(k=>$('#'+p+k).oninput=draw);draw();
 }
+let BSMALL=true; /* 배너 크기: 기본 200×40 */
 async function bannerView(){
   rescueTheme();CUR=null;app.style.minHeight='';
   if(!app.querySelector('.blay')){
@@ -791,18 +792,21 @@ async function bannerView(){
   const cpBtn=(v,l)=>`<button type="button" class="bk-copy" data-copy="${esc(v)}" aria-label="${l} copy">copy</button>`;
   const line=(v,l,join)=>v?`<div class="bk-line${join?' join':''}"><span>${esc(v)}</span>${cpBtn(v,l)}</div>`:'';
   const myLink=mine.url?prettyUrl(mine.url):'';
-  const myBox=mine.src||mine.title||mine.sub||mine.url?`<div class="bk-mine">${mine.src?`<img src="${esc(mine.src)}" alt="" ${fitCss(mine)}>`:''}${mine.title?`<div class="bk-ink">${esc(mine.title)}</div>`:''}${mine.sub?`<div class="bk-line"><span>${esc(mine.sub)}</span></div>`:''}${line(mine.src,'image')}${line(mine.src2,'image 2',mine.src)}${line(myLink,'link')}</div>`:'';
+  const myBox=mine.src||mine.title||mine.sub||mine.url?`<div class="bk-mine">${mine.src||mine.src2?`<img src="${esc(mine.src||mine.src2)}" alt="" ${fitCss(mine)}>`:''}${mine.title?`<div class="bk-ink">${esc(mine.title)}</div>`:''}${mine.sub?`<div class="bk-line"><span>${esc(mine.sub)}</span></div>`:''}${line(mine.src,'image')}${line(mine.src2,'image 2',mine.src)}${line(myLink,'link')}</div>`:'';
   const card=(r,n)=>{const link=prettyUrl(r.link_url).replace(/^https?:\/\//,''),name=r.name||link;
     return `<div class="bk-card"><a tabindex="0" role="link" data-go="${esc(r.link_url||'#')}" target="_blank" rel="noopener"><div class="bk-name"><i class="${n%2?'b':''}"></i><b>${esc(name)}</b></div><div class="bk-url">${esc(r.sub||link)}</div><div class="bk-pic"><img src="${esc(r.image_url)}" alt="" ${fitCss(r)}><span><em>${esc(link)}</em></span></div></a>${EM?`<div class="bk-adm"><button type="button" class="bedit" data-mid="${esc(r.id)}" data-mv="-1"${n?'':' disabled'}>← Move up</button><button type="button" class="bedit" data-mid="${esc(r.id)}" data-mv="1"${n<rows.length-1?'':' disabled'}>Move down →</button><button type="button" class="bedit" data-id="${esc(r.id)}">edit</button><button type="button" class="bedit" data-del="${esc(r.id)}">remove</button></div>`:''}</div>`};
   app.innerHTML=`
   <div class="titlerow"><h1 class="title"><a class="kw" tabindex="0" role="link" data-go="https://e4e5.uk/" target="_blank" rel="noopener" aria-label="King’s — e4e5.uk">Queen’s</a> Gambit<br>${gambitBtn('Accepted','Declined?','#/')}</h1>
   <div class="titletools"><span id="themeSlot"></span><span id="admSlot"></span>${EM?`<button type="button" class="btn" id="bfopen">+ Add banner</button>`:''}</div></div>
-  <div class="blay">
+  <div class="blay${BSMALL?' bk-small':''}">
     <aside class="bmine">${myBox}${EM?`<div class="bform" style="margin-top:20px"><b>Edit my banner</b><label>TITLE</label><input id="bmt" value="${esc(mine.title||'')}"><label>SUBTITLE</label><input id="bmsub" value="${esc(mine.sub||'')}"><label>IMAGE</label><input id="bmi" value="${esc(mine.src||'')}"><label class="bup">Upload from file<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-for="bmi" hidden></label>${adjHtml('bm')}<label>IMAGE 2</label><input id="bmi2" value="${esc(mine.src2||'')}"><label class="bup">Upload from file<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-for="bmi2" hidden></label><label>LINK</label><input id="bml" value="${esc(mine.url||'')}"><button type="button" class="btn pri" id="bmsave" style="margin-top:16px">SAVE</button><p class="st" id="bmst"></p></div>`:''}</aside>
-    <section>${rows.length?`<div class="bk-grid">${rows.map(card).join('')}</div>`:'<p style="color:var(--mut)">No banners yet.</p>'}
+    <section><div class="bsz"><button type="button" data-sz="1" aria-label="200×40 banners" aria-pressed="${BSMALL}"></button><button type="button" data-sz="" aria-label="Large banners" aria-pressed="${!BSMALL}"></button></div>${rows.length?`<div class="bk-grid">${rows.map(card).join('')}</div>`:'<p style="color:var(--mut)">No banners yet.</p>'}
     ${EM?`<div class="bform" id="bfadd" hidden><b>Add banner</b><label>① IMAGE</label><input id="bfi" placeholder="Image URL"><label class="bup">Upload from file<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-for="bfi" hidden></label>${adjHtml('bf')}<label>② LINK</label><input id="bfl" placeholder="https://…"><label>③ NAME · EMPTY = DOMAIN</label><input id="bfn"><label>④ SUBTITLE · OPTIONAL</label><input id="bfs"><button type="button" class="btn pri" id="bfsave" style="margin-top:16px">SAVE</button><p class="st" id="bfst"></p></div>`:''}
     </section></div>`;
   placeTheme();setupGambit();
+  app.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{BSMALL=!!b.dataset.sz;
+    app.querySelector('.blay').classList.toggle('bk-small',BSMALL);
+    app.querySelectorAll('[data-sz]').forEach(x=>x.setAttribute('aria-pressed',String(!!x.dataset.sz===BSMALL)));});
   app.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{b.textContent=await copyText(b.dataset.copy)?'copied':'failed';setTimeout(()=>b.textContent='copy',1200)});
   const val=id=>document.getElementById(id).value.trim();
   setAdj('bm','bmi',mine);setAdj('bf','bfi',{});
@@ -1375,6 +1379,14 @@ main .bmine .bk-mine img{border:0}
 .bk-adm{display:flex;gap:14px;margin-top:6px;font-size:12px}
 @media(max-width:900px){.bk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.bk-card{padding:6px}.bk-name{gap:5px;font-size:12px}.bk-name i{width:8px;height:8px}.bk-url{font-size:10px;padding-left:13px}.bk-pic em{font-size:12px}.bk-adm{gap:10px}}
+.blay>section{position:relative}
+.bsz{position:absolute;right:0;bottom:calc(100% + 8px);display:flex}
+main .bsz button{position:relative;width:14px;height:14px;min-height:0;box-sizing:border-box;padding:0;border:1px solid var(--fg);border-radius:0;background:var(--bg)}
+main .bsz button+button{margin-left:-1px}
+main .bsz button[aria-pressed="true"]{background:var(--fg)}
+.bsz button::after{content:"";position:absolute;inset:-15px 0 -8px}
+.bsz button:first-child::after{left:-15px}.bsz button:last-child::after{right:-15px}
+main .blay.bk-small .bk-pic img{width:100%;height:auto;aspect-ratio:5/1}
 .adj img{display:block;width:100%;aspect-ratio:10/3;border:1px solid var(--fg);margin-top:8px}
 .adj img[hidden]{display:none}
 .adj label{display:flex;align-items:center;gap:8px;margin-top:8px}
