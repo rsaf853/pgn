@@ -158,6 +158,18 @@ h1.title em{font-family:var(--serif);font-style:italic;font-weight:500;letter-sp
 .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:18px}
 .modal[hidden]{display:none}
 .sheet{background:var(--bg);color:var(--fg);border:1px solid var(--fg);width:min(400px,100%);padding:22px}
+.sheet{max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow:auto}
+.gv-bar,.gv-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin:8px 0}
+.gv-bar button{border:1px solid var(--line);margin-left:-1px;padding:3px 8px;font:600 11px var(--sans)}
+.gv-bar button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.gv-row{display:grid;grid-template-columns:12px 58px 30px minmax(0,1fr) 44px;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line);font:500 12px var(--sans);font-variant-numeric:tabular-nums;cursor:var(--curp);user-select:none}
+.gv-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gv-row i{width:10px;height:10px;border:1px solid var(--fg);background:var(--fg)}
+.gv-row.off i{background:none}.gv-row.off span{color:var(--mut)}
+.gv-row.chg{background:var(--hl)}
+.gv-more{width:100%;margin-top:8px}.gv-more[hidden]{display:none}
+.gv-foot{position:sticky;bottom:-22px;background:var(--bg);padding:10px 0;margin-bottom:-10px}
+.gv-msg{font:500 12px var(--sans);color:var(--mut)}.gv-foot button:disabled{opacity:.35}
 .sheet h3{margin:0 0 4px;font:800 18px var(--sans);letter-spacing:-.03em}
 .sheet p{color:var(--mut);font-size:13px;margin:0 0 14px}
 .sheet label{display:block;font:700 10px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:12px 0 5px}
@@ -565,20 +577,6 @@ async function loadHidden(){
   if(error)return; /* table not created yet: everything visible */
   for(const row of data||[])HIDDEN.add(row.game_id);
 }
-async function toggleHidden(gameId){
-  const hide=!HIDDEN.has(gameId);
-  if(hide)HIDDEN.add(gameId);else HIDDEN.delete(gameId);
-  listView();placeTheme();
-  if(demo)return;
-  const{error}=hide
-    ?await sb.from('pgn_hidden').insert({game_id:gameId})
-    :await sb.from('pgn_hidden').delete().eq('game_id',gameId);
-  if(error){ /* roll back and tell her */
-    if(hide)HIDDEN.delete(gameId);else HIDDEN.add(gameId);
-    listView();placeTheme();
-    alert('Could not save visibility: '+error.message+'\nRun the pgn_hidden part of supabase.sql once.');
-  }
-}
 async function saveNote(gameId){
   const el=$('#savedMsg');
   if(demo){if(el)el.textContent='Saved';return}
@@ -609,7 +607,6 @@ function cardHtml(g,i){
   const hasNote=NOTES[g.id]&&(NOTES[g.id].note||Object.keys(NOTES[g.id].comments||{}).some(k=>/^\d+$/.test(k)));
   const hid=HIDDEN.has(g.id);
   return `<div class="card${hid?' is-hidden':''}${ANIMATE?' rise':''}" ${ANIMATE?`style="animation-delay:${(i||0)*0.07}s"`:``} role="link" tabindex="0" data-href="#/game/${esc(g.id)}">
-    ${EM?`<span class="hidebtn" role="button" data-hide="${esc(g.id)}">${hid?'Show':'Hide'}</span>`:''}
     <div class="bd">${boardHtml(g.G.P[finalPly].b,{flip,last:lastSq(g.G,finalPly)})}</div>
     <div class="meta">
       <div class="res">${g.res.score}<small>${esc(statusWord(g.status))}</small></div>
@@ -671,9 +668,6 @@ function listView(){
   app.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='copied';setTimeout(()=>b.textContent='copy',1200)}catch(e){}});lockHeight();
   app.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{location.hash='#/page/'+b.dataset.page});
   ANIMATE=false;
-  app.querySelectorAll('[data-hide]').forEach(el=>el.addEventListener('click',e=>{
-    e.preventDefault();e.stopPropagation();toggleHidden(el.dataset.hide);
-  }));
 }
 
 /* ---------- filter words: hover shows the next value ---------- */
@@ -1067,13 +1061,78 @@ async function introSwitch(){
     paint();
   };
 }
+/* ---------- settings: game visibility ---------- */
+async function readHidden(){
+  const{data,error}=await sb.from('pgn_hidden').select('game_id');
+  if(error)throw error;
+  return new Set((data||[]).map(r=>r.game_id));
+}
+async function gamesPanel(){
+  const box=$('#gv');if(!box)return;
+  const q=s=>box.querySelector(s),local=demo||!sb;
+  let saved;
+  try{saved=local?new Set(HIDDEN):await readHidden()}
+  catch(e){box.innerHTML=`<p>Could not load the game list: ${esc(e.message)}</p><button type="button" class="btn">Try again</button>`;box.querySelector('button').onclick=()=>{box.textContent='Loading…';gamesPanel()};return}
+  const games=[...GAMES].sort((a,b)=>b.createdAt-a.createdAt),draft=new Set(saved);
+  let filter='all',shown=20,busy=false;
+  const changed=()=>games.filter(g=>draft.has(g.id)!==saved.has(g.id));
+  const info=g=>({date:new Date(g.createdAt).toISOString().slice(2,10).replace(/-/g,'.'),score:g.res.score,op:g.op.name,who:sideName(g,'white')+' – '+sideName(g,'black')});
+  const matches=()=>{const s=q('.gv-q').value.trim().toLowerCase();
+    return games.filter(g=>{const i=info(g);return(filter==='all'||draft.has(g.id)===(filter==='hidden'))&&[i.date,i.score,i.op,i.who,g.op.eco||''].join(' ').toLowerCase().includes(s)})};
+  box.innerHTML=`<input class="gv-q" placeholder="Search opening, player, date" aria-label="Search games" autocomplete="off">
+    <div class="gv-bar"><span>${['all','shown','hidden'].map(f=>`<button type="button" data-f="${f}">${cap(f)}</button>`).join('')}</span><span><button type="button" data-all="show">Show all</button><button type="button" data-all="hide">Hide all</button></span></div>
+    <div class="gv-list"></div><button type="button" class="btn gv-more">Show more</button>
+    <div class="gv-foot"><span class="gv-msg" aria-live="polite"></span><span><button type="button" class="btn gv-undo">Undo</button> <button type="button" class="btn pri gv-save">Save</button></span></div>`;
+  const draw=msg=>{
+    const list=matches(),n=changed().length;
+    q('.gv-list').innerHTML=list.slice(0,shown).map(g=>{const i=info(g),off=draft.has(g.id);
+      return`<div class="gv-row${off?' off':''}${off!==saved.has(g.id)?' chg':''}" role="checkbox" tabindex="0" aria-checked="${!off}" data-id="${esc(g.id)}" title="${esc(i.who)}"><i></i><span>${i.date}</span><span>${esc(i.score)}</span><span>${esc(i.op)}</span><span>${off?'Hidden':'Shown'}</span></div>`}).join('')||'<p>No games match.</p>';
+    q('.gv-more').hidden=list.length<=shown;
+    box.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
+    $('#gvCount').textContent=`${games.filter(g=>!draft.has(g.id)).length} / ${games.length} shown`;
+    q('.gv-msg').textContent=msg||(n?`${n} unsaved change${n>1?'s':''}`:'No changes');
+    q('.gv-save').textContent=busy?'Saving…':n?`Save (${n})`:'Save';
+    q('.gv-save').disabled=busy||!n;q('.gv-undo').disabled=busy||!n;
+  };
+  const flip=id=>{if(busy)return;draft.has(id)?draft.delete(id):draft.add(id);draw();const r=[...box.querySelectorAll('.gv-row')].find(e=>e.dataset.id===id);if(r)r.focus({preventScroll:true})};
+  q('.gv-list').onclick=e=>{const r=e.target.closest('.gv-row');if(r)flip(r.dataset.id)};
+  q('.gv-list').onkeydown=e=>{const r=e.target.closest('.gv-row');if(r&&(e.key===' '||e.key==='Enter')){e.preventDefault();flip(r.dataset.id)}};
+  q('.gv-q').oninput=()=>{shown=20;draw()};
+  box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;shown=20;draw()});
+  box.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{if(busy)return;const hide=b.dataset.all==='hide';matches().forEach(g=>hide?draft.add(g.id):draft.delete(g.id));draw()});
+  q('.gv-more').onclick=()=>{shown+=20;draw()};
+  q('.gv-undo').onclick=()=>{draft.clear();saved.forEach(id=>draft.add(id));draw()};
+  q('.gv-save').onclick=async()=>{
+    const diff=changed(),hide=diff.filter(g=>draft.has(g.id)).map(g=>g.id),show=diff.filter(g=>!draft.has(g.id)).map(g=>g.id);
+    busy=true;draw();let msg='Saved';
+    try{
+      if(local){saved=new Set(draft)}
+      else{
+        const now=await readHidden(),add=hide.filter(id=>!now.has(id));
+        if(add.length){const{error}=await sb.from('pgn_hidden').insert(add.map(game_id=>({game_id})));if(error)throw error}
+        if(show.length){const{error}=await sb.from('pgn_hidden').delete().in('game_id',show);if(error)throw error}
+        saved=await readHidden(); /* 서버에 실제로 반영됐는지 다시 확인 */
+        if(hide.some(id=>!saved.has(id))||show.some(id=>saved.has(id)))throw new Error('The server did not apply every change. Check that you are logged in.');
+      }
+    }catch(e){
+      msg='Save failed: '+e.message;
+      if(!local)try{saved=await readHidden()}catch(_){}
+    }
+    HIDDEN=new Set(saved);busy=false;draw(msg);route(false);
+  };
+  draw();
+}
+
 function accountsSheet(){
   openSheet(`<h3>Lichess accounts</h3><p>Only games between these two accounts are shown. Leave both blank to use the accounts linked on e4e5.uk.</p>
   <form id="f"><label>K. Anderson</label><input name="a" value="${esc(ACCT?ACCT.a:'')}" placeholder="lichess username" autocomplete="off">
   <label>R. Spencer</label><input name="b" value="${esc(ACCT?ACCT.b:'')}" placeholder="lichess username" autocomplete="off">
   <div class="acts"><button type="button" class="btn" data-x>Cancel</button><button class="btn pri">Save &amp; reload</button></div></form>
   <h3 style="margin-top:24px">Intro page</h3><p>Turns the opening screen on or off for every visitor. Saved as soon as you press it.</p>
-  <button type="button" class="btn" id="introSw" disabled>Loading…</button>`);
+  <button type="button" class="btn" id="introSw" disabled>Loading…</button>
+  <h3 style="margin-top:24px">Games</h3><p><span id="gvCount"></span> · Tap a game to show or hide it, then press Save.</p>
+  <div id="gv">Loading…</div>`);
+  gamesPanel();
   introSwitch();
   $('#f').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);
     const a=String(fd.get('a')).trim().replace(/^@/,''),b=String(fd.get('b')).trim().replace(/^@/,'');
